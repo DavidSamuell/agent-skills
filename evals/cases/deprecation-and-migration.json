@@ -25,8 +25,7 @@
     ],
     "negative": [
       {
-        "prompt": "Add dark mode to the settings page",
-        "owner": "frontend-ui-engineering"
+        "prompt": "Add dark mode to the settings page"
       },
       {
         "prompt": "Why is this test flaky on CI?",
