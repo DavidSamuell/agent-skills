@@ -180,6 +180,16 @@ Each increment should be independently revertable:
 - Database migrations should have corresponding rollback migrations
 - Avoid deleting something in one commit and replacing it in the same commit — separate them
 
+### Rule 6: Comments Earn Their Place
+
+Write no comments by default. The code, its tests and the commit message already say what the code does and what changed. Add a comment only for a non-obvious *why* that the next person would trip over at that exact line: an external quirk, an ordering constraint, a workaround with a link to the issue. The documentation-and-adrs skill's When to Comment section has examples.
+
+- **Never let a comment excuse a shortcut.** If you are writing why you are working around a lint rule, an established pattern, a type or a test, stop: do it properly, or raise it with the user. The comment would only record the excuse.
+- **No suppression comments** (`eslint-disable`, `# noqa`, `@ts-ignore`, `# type: ignore`) without the user's approval. The constraint-driven-development skill treats them as a weakened bar.
+- **Keep the comments you touch true.** When you change a line, update or delete the comments on it so none describe the old behavior. Rule 0.5 still governs comments outside your change.
+- **No TODOs for work in this task's scope.** Finish it, or list it under NOTICED BUT NOT TOUCHING.
+- **Prefer a lint rule to a "don't do X here" comment.** If the *why* is a rule a machine could check, propose a lint rule with that reason as its error message. Decisions and history that span files belong in an ADR or the project's notes, not in comments.
+
 ## Working with Agents
 
 When directing an agent to implement incrementally:
@@ -205,6 +215,7 @@ After each increment, verify with the repository's own commands (see the test-dr
 - [ ] The build succeeds (the repository's build command)
 - [ ] Type checking passes, where the stack has one (`npx tsc --noEmit`, `mypy`, ...)
 - [ ] Linting passes (the repository's lint command)
+- [ ] Any new comment states a non-obvious *why*; none narrate the code, excuse a shortcut or suppress a check
 - [ ] The new functionality works as expected
 - [ ] The change is committed with a descriptive message
 
@@ -219,6 +230,8 @@ After each increment, verify with the repository's own commands (see the test-dr
 | "These changes are too small to commit separately" | Small commits are free. Large commits hide bugs and make rollbacks painful. |
 | "I'll add the feature flag later" | If the feature isn't complete, it shouldn't be user-visible. Add the flag now. |
 | "This refactor is small enough to include" | Refactors mixed with features make both harder to review and debug. Separate them. |
+| "A comment will help the next agent understand this" | Narrating comments go stale, and agents copy them into the next change. Names and tests explain *what*; keep comments for a *why* the code cannot show. |
+| "I'll leave a note explaining why I bypassed the rule" | That note is the shortcut's alibi. Do it properly or ask the user; don't record the excuse in the code. |
 | "Let me run the build command again just to be sure" | After a successful run, repeating the same command adds nothing unless the code has changed since. Run it again after subsequent edits, not as reassurance. |
 
 ## Red Flags
@@ -233,6 +246,9 @@ After each increment, verify with the repository's own commands (see the test-dr
 - Touching files outside the task scope "while I'm here"
 - Creating new utility files for one-time operations
 - Running the same build/test command twice in a row without any intervening code change
+- Comments that narrate the next line or record what changed ("now uses X", "fixed bug")
+- A comment explaining why a lint rule, pattern, type or test is being worked around
+- New `eslint-disable`, `# noqa`, `@ts-ignore` or `# type: ignore` without the user's approval
 
 ## Verification
 
