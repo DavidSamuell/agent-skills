@@ -1,0 +1,5 @@
+{
+  "prompt": "Our config parser's parseDuration in src/duration.js only understands seconds and minutes like \"90s\" or \"5m\". Ops want to write timeouts as \"250ms\", \"2h\", \"1d\" and compound values like \"1h30m\". Please add that, and keep rejecting anything that is not a valid duration.",
+  "check": "node --test",
+  "max_turns": 30
+}

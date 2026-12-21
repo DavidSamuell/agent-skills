@@ -7,4 +7,5 @@ node_modules/
 .claude/sdd-cache/
 evals/results/
 evals/plugin/results/
+evals/outcome/results/
 __pycache__/

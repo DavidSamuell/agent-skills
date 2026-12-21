@@ -72,6 +72,31 @@ Re-run after #714 made the lifecycle commands user-invoked only (claude-opus-5-5
 
 The same lever, applied to git-workflow-and-versioning (claude-opus-5-5 pinned, Claude Code 2.1.312, three runs per prompt per description). With the original description, "write me a commit message for this diff", "write the changelog entry for this diff" and "split this into commits for me", each with the diff pasted, fired the skill 0 of 3, 0 of 3 and 1 of 3: the model wrote the message directly, in one turn. The clause names the three requests and says the skill applies even when the diff is pasted inline and the message seems easy to write from it. It took the three prompts to 6 of 6, 3 of 3 and 3 of 3, and left three adjacent must-not-fire prompts with the same pasted diff (review, add tests, simplify) at 0 of 9, with "what broke?" on a pasted diff at 0 of 6. A longer clause that also spelled out what the message must contain fired the same but pushed the skill's own "Resolve the merge conflict on this feature branch" to rank 2 in Tier 2, so the shorter one stays. `gitflow-fires-on-commit-message` and `gitflow-stays-quiet-on-what-broke` are the pair. The first pastes a diff that carries two unrelated changes, a retry loop and a formatting helper, and the judge grades what the skill adds: a subject with a type, a body that says why rather than restating the diff, and the two concerns in separate commits. Both arms notice the split; with the plugin every reply also uses a typed subject and a why body, and without it none does, so the judge passed 5 of 6 with and 0 of 3 without. The second case checks that a diff pasted with a "what broke?" question does not pull the git skill in.
 
+## Outcome ablation (does the plugin make the work better?)
+
+Tier 2 and the plugin evals measure whether a skill fires and what it adds to a reply. Neither says whether the agent's finished work is better with the plugin than without it, and that is the question the evidence now asks. In December 2026 a [RELAI study](https://relai.ai/blog/1-2m-github-stars-6-skills-most-made-claude-code-codex-and-antigravity-worse) ran this repo's upstream catalog (its debugging and test-first skills, on 15 unattended bug fixes) against a no-skill baseline on four coding agents, and it came in below the baseline on all four, with about 23% more cost on Opus 5.5. The sample was small (45 runs per cell) and the study is a vendor's, but the direction held on every agent. [Randal Olson's Superpowers benchmark](https://www.randalolson.com/2026/12/12/superpowers-plugin-coding-agent) pointed the same way: on Codex the process plugin lowered the strongest model's solve rate from 65.5% to 54.8% and nearly tripled its median cost, while the weakest model gained. Making skills fire more often only helps if firing helps, so check that first.
+
+`scripts/run-outcome-ablation.js` runs each case under `evals/outcome/` in a fresh git workspace through headless `claude -p`, then copies the case's hidden tests over the result and runs its check command. A run passes when the hidden check passes, so no model grades it. The arms are:
+
+| Arm | What is loaded |
+|---|---|
+| `none` | no agent-skills at all: user-level settings are skipped and the installed plugin is switched off |
+| `full` | this checkout as the plugin |
+| `lean` | this checkout minus the broad process skills in `LEAN_DROP` (test-driven-development, debugging-and-error-recovery, incremental-implementation, git-workflow-and-versioning, doubt-driven-development) |
+| `minus:<skill>#n` | with `--sections <skill>`: the full plugin with one `## ` section of that skill removed, one arm per section |
+
+```bash
+node scripts/run-outcome-ablation.js --dry-run                                      # print the plan, spend nothing
+node scripts/run-outcome-ablation.js --model claude-opus-5-5 --runs 1 --max-cost-usd 5
+node scripts/run-outcome-ablation.js --model claude-opus-5-5 --arms none,full --case paginate-last-page
+node scripts/run-outcome-ablation.js --model claude-opus-5-5 --arms full --sections test-driven-development
+node scripts/run-outcome-ablation.js --new-case fix-paging --from ~/src/app --commit abc1234
+```
+
+A case is a directory with `case.json` (`prompt`, the issue as a user would file it; `check`, the command that runs the hidden tests; optional `max_turns`), `repo/` (the project before the fix) and `hidden/` (tests copied in only after the agent finishes). The two shipped cases, `paginate-last-page` and `parse-duration-units`, are small Node projects with no dependencies, so they show the shape and run cheaply; they are too easy to separate the arms on their own. Real signal comes from cases cut from your own merged work: `--new-case` takes a commit, writes `repo/` as the parent commit, copies the test files that commit added or changed into `hidden/`, and leaves `prompt` and `check` as TODOs that the runner refuses until you write them. Before keeping a case, confirm the check fails on `repo/` as it is and passes on the merged commit.
+
+Results land in `evals/outcome/results/<timestamp>/` (`runs.jsonl` and `summary.md`, gitignored), with pass rate, mean cost, mean turns and how many runs fired a skill, per arm. Every run is a real model call: pin `--model`, set `--max-cost-usd`, and quote the Claude Code version from the summary when you report numbers. With three runs per arm on a handful of cases, treat differences under about 15 points as noise. If `lean` matches or beats `full`, the dropped skills are not earning their context; a `minus:` arm that beats `full` marks a section worth cutting.
+
 ## Eval case format
 
 One file per skill: `evals/cases/<skill-name>.json`.
