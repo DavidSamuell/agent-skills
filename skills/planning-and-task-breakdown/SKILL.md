@@ -21,16 +21,16 @@ Decompose work into small, verifiable tasks with explicit acceptance criteria. G
 
 ## The Planning Process
 
-### Step 1: Enter Plan Mode
+### Step 1: Explore Read-Only
 
-Before writing any code, operate in read-only mode:
+Before writing anything, operate in read-only mode:
 
 - Read the spec and relevant codebase sections
 - Identify existing patterns and conventions
 - Map dependencies between components
 - Note risks and unknowns
 
-**Do NOT write code during planning.** The output is a plan document saved to `tasks/plan.md` and a task list recorded in the task list target (see Output Files; default `tasks/todo.md`), not implementation.
+**Do NOT write code during planning.** The final output is a plan document saved to `tasks/plan.md` and a task list recorded in the task list target (see Output Files; default `tasks/todo.md`), not implementation.
 
 ### Step 2: Identify the Dependency Graph
 
@@ -122,6 +122,14 @@ Add explicit checkpoints to the task list target:
 - [ ] Review with human before proceeding
 ```
 
+### Step 6: Present, Then Save
+
+1. Present the full plan and ask the human to approve it or request changes.
+2. Write the output files only after approval. A harness's plan mode can block file writes until then, so saving earlier may fail.
+3. Stop once the files are saved. Approval covers the plan, not implementation, unless the user asked for both (e.g. `/build auto`).
+
+If nobody can respond (a non-interactive run), save the files and report that the plan is awaiting approval.
+
 ## Task Sizing Guidelines
 
 | Size | Files | Scope | Example |
@@ -167,6 +175,8 @@ When using an external tracker, note it in `tasks/plan.md` (e.g. "Tasks tracked 
 
 ```markdown
 # Implementation Plan: [Feature/Project Name]
+
+Source spec: [path to the spec this plan was generated from, e.g. SPEC.md; omit if no spec]
 
 ## Overview
 [One paragraph summary of what we're building]
