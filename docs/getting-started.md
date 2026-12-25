@@ -155,6 +155,7 @@ The `references/` directory contains supplementary checklists:
 | `accessibility-checklist.md` | shipping-and-launch |
 | `definition-of-done.md` | all skills / every change |
 | `observability-checklist.md` | observability-and-instrumentation |
+| `ml-evaluation-checklist.md` | spec-driven-development, incremental-implementation, code-review-and-quality |
 | `orchestration-patterns.md` | doubt-driven-development |
 
 Load a reference when you need detailed patterns beyond what the skill covers.
@@ -172,7 +173,7 @@ This portability gap is tracked in
 The `/spec` and `/plan` commands create working artifacts (`SPEC.md`, `tasks/plan.md`, `tasks/todo.md`). Treat them as **living documents** while the work is in progress:
 
 - Keep them in version control during development so the human and the agent have a shared source of truth.
-- Update them when scope or decisions change.
+- Update them when scope or decisions change. `tasks/plan.md` holds the decisions and `tasks/todo.md` holds the tasks and their status; if the approach changes, update the plan, then review the unchecked tasks before building more.
 - If your repo doesn’t want these files long‑term, delete them before merge or add the folder to `.gitignore` — the workflow doesn’t require them to be permanent.
 
 ### Working across sessions

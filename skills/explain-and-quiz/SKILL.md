@@ -19,14 +19,14 @@ The explainer is for understanding; the quiz is the proof.
 ## When to Use
 
 - After any long or autonomous build session, before merge
-- Before `/review` or `/ship` on agent-written code
+- After `/review` and its fixes, before `/ship`: review can change the code, and a quiz on the old code proves nothing
 - The user needs buy-in or approval from someone who wasn't involved (pitch mode)
 - The user says "quiz me", "explain this to me", "I'm not sure I understand what you built"
 
 **When NOT to use:**
 
 - Trivial changes whose behaviour is fully visible in a small diff
-- Code review for quality and defects — that's `code-review-and-quality` (run it too; it answers a different question)
+- Code review for quality and defects — that's `code-review-and-quality` (run it first; it answers a different question)
 
 ## The Process
 
@@ -71,8 +71,10 @@ Grade each answer as correct / partly / wrong. For anything less than correct: g
 
 ### Step 5: Gate and record
 
-- **Perfect score** → proceed to `code-review-and-quality` / `shipping-and-launch`.
+- **Perfect score** → ready to merge, or proceed to `shipping-and-launch` for production work. If the code has not been reviewed yet, run `code-review-and-quality` first and re-quiz on anything it changes.
 - **Any miss** → user re-reads the indicated code, then answers two fresh questions on the same area.
+- If `tasks/brief.md` holds the user's prediction, say in one or two lines where it turned out wrong.
+- After a perfect score, offer to move the finished planning files to `tasks/archive/<feature>/` so the next piece of work starts clean: the brief, plan, task list and notes, plus `SPEC.md` unless the project keeps it as a living spec. Leave `tasks/experiments.md` in place; it is a running log. Move files only if the user agrees.
 - Record the result where the work is tracked (PR description, ticket comment, research notes): score, the question missed, and the explainer link.
 
 ## Common Rationalizations

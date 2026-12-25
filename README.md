@@ -2,6 +2,8 @@
 
 > **Fork of [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills)** adding four critical-thinking skills from the *Finding your unknowns* field guide and *Critical thinking when agents do the work*: `blind-spot-pass`, `reference-driven-development`, `implementation-notes` and `explain-and-quiz`, with `/blind-spot`, `/reference`, `/impl-notes`, `/pitch` and `/quiz`.
 
+> **📖 Start here: [Workflow Guide](docs/workflow-guide.md)**. Which commands to run, and when, for fixes, experiments, features and high-stakes work.
+
 **Production-grade engineering skills for AI coding agents.**
 
 Skills encode the workflows, quality gates, and best practices that senior engineers use when building software. These ones are packaged so AI agents follow them consistently across every phase of development.
@@ -326,6 +328,7 @@ Quick-reference material that skills pull in when needed:
 | [performance-checklist.md](references/performance-checklist.md) | Core Web Vitals targets, frontend/backend checklists, measurement commands |
 | [accessibility-checklist.md](references/accessibility-checklist.md) | Keyboard nav, screen readers, visual design, ARIA, testing tools |
 | [observability-checklist.md](references/observability-checklist.md) | On-call questions, structured logging, RED/USE metrics, tracing, symptom-based alerting, pre-launch gate |
+| [ml-evaluation-checklist.md](references/ml-evaluation-checklist.md) | Baselines, data splits, LLM judges, agent writes, on-device models, sensitive data, release gates |
 | [orchestration-patterns.md](references/orchestration-patterns.md) | Endorsed multi-persona orchestration patterns, anti-patterns, and the "personas don't invoke personas" rule |
 
 ---

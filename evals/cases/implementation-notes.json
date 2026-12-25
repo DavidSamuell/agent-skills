@@ -30,7 +30,7 @@
     {
       "id": 1,
       "kind": "dialogue",
-      "prompt": "Implement task 2 from tasks/plan.md and keep implementation notes.",
+      "prompt": "Implement task T2 from tasks/todo.md and keep implementation notes.",
       "expected_output": "Follows the implementation-notes workflow",
       "expectations": [
         "tasks/impl-notes.md is created before the first code change",
