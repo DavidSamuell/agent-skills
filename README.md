@@ -2,6 +2,8 @@
 
 > **Fork of [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills)** adding four critical-thinking skills from the *Finding your unknowns* field guide and *Critical thinking when agents do the work*: `blind-spot-pass`, `reference-driven-development`, `implementation-notes` and `explain-and-quiz`, with `/blind-spot`, `/reference`, `/impl-notes`, `/pitch` and `/quiz`.
 
+> **📖 Start here: [Workflow Guide](docs/workflow-guide.md)**. Which commands to run, and when, for fixes, experiments, features and high-stakes work.
+
 **Production-grade engineering skills for AI coding agents.**
 
 Skills encode the workflows, quality gates, and best practices that senior engineers use when building software. These ones are packaged so AI agents follow them consistently across every phase of development.
