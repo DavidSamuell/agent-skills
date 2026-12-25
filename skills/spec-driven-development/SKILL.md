@@ -68,6 +68,8 @@ Build order: identity → billing, notifications → reporting
 
 Start with a high-level vision. Ask the human clarifying questions until requirements are concrete.
 
+**Use what is already settled.** Read `tasks/brief.md` if it exists, and any blind spot pass or interview in this conversation. Don't ask again for anything they answer. Turn each decision they contain into a requirement or a success criterion, and put anything unresolved under Open Questions.
+
 **Surface assumptions immediately.** Before writing any spec content, list what you're assuming:
 
 ```
@@ -105,7 +107,7 @@ Don't silently fill in ambiguous requirements. The spec's entire purpose is to s
 
 4. **Code Style** — One real code snippet showing your style beats three paragraphs describing it. Include naming conventions, formatting rules, and examples of good output.
 
-5. **Testing Strategy** — What framework, where tests live, coverage expectations, which test levels for which concerns.
+5. **Testing Strategy** — What framework, where tests live, coverage expectations, which test levels for which concerns. If the work changes a model, prompt, retrieval step, dataset or judge, add an evaluation plan using `../../references/ml-evaluation-checklist.md`.
 
 6. **Boundaries** — Three-tier system:
    - **Always do:** Run tests before commits, follow naming conventions, validate inputs
@@ -141,7 +143,7 @@ Don't silently fill in ambiguous requirements. The spec's entire purpose is to s
 - Never: [...]
 
 ## Success Criteria
-[How we'll know this is done — specific, testable conditions]
+[How we'll know this is done — specific, testable conditions, each with the command that checks it where one can]
 
 ## Open Questions
 [Anything unresolved that needs human input]

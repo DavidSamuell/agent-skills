@@ -206,6 +206,13 @@ Check the author's verification story:
 - Is there a before/after comparison?
 ```
 
+For changes to a model, prompt, retrieval step, dataset or judge, check the evaluation against `../../references/ml-evaluation-checklist.md`.
+
+For agent-written changes, end the review with two short lists:
+
+- **Decisions nobody approved:** each default, assumption or trade-off that isn't in the spec, plan or implementation notes, with file:line
+- **Not verified:** the checks that did not run, and what could still be wrong with every test passing
+
 ## Multi-Model Review Pattern
 
 Use different models for different review perspectives:

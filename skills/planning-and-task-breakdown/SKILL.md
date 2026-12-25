@@ -96,12 +96,16 @@ Each task follows this structure, whether it lands in the markdown task list or 
 
   **Dependencies:** [Task IDs this depends on, or "None"]
 
+  **Decisions used:** [e.g. D1, or "None"]
+
   **Files likely touched:**
   - `src/path/to/file.ts`
   - `tests/path/to/test.ts`
 
   **Estimated scope:** [Small: 1-2 files | Medium: 3-5 files | Large: 5+ files]
 ```
+
+Mark a task `[experiment]` after its ID when its outcome is a measured result rather than a feature (e.g. comparing two prompts). `incremental-implementation` runs those with its Experiment Slices loop.
 
 ### Step 5: Order and Checkpoint
 
@@ -124,7 +128,7 @@ Add explicit checkpoints to the task list target:
 
 ### Step 6: Present, Then Save
 
-1. Present the full plan and ask the human to approve it or request changes.
+1. Present the full plan, decisions first. State the strongest case against the riskiest decision, and the cheapest check that would settle it. Then ask the human to approve the plan or request changes.
 2. Write the output files only after approval. A harness's plan mode can block file writes until then, so saving earlier may fail.
 3. Stop once the files are saved. Approval covers the plan, not implementation, unless the user asked for both (e.g. `/build auto`).
 
@@ -196,8 +200,8 @@ Tasks: [task list target, e.g. tasks/todo.md or Jira epic FOO-12]
 [One paragraph summary of what we're building]
 
 ## Architecture Decisions
-- [Key decision 1 and rationale]
-- [Key decision 2 and rationale]
+- D1: [choice the spec doesn't fix: data format, interface, library, user flow]. Rejected: [alternative]. Why: [reason]
+- D2: ...
 
 ## Risks and Mitigations
 | Risk | Impact | Mitigation |

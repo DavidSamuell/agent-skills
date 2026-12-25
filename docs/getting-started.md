@@ -155,6 +155,7 @@ The `references/` directory contains supplementary checklists:
 | `accessibility-checklist.md` | shipping-and-launch |
 | `definition-of-done.md` | all skills / every change |
 | `observability-checklist.md` | observability-and-instrumentation |
+| `ml-evaluation-checklist.md` | spec-driven-development, incremental-implementation, code-review-and-quality |
 | `orchestration-patterns.md` | doubt-driven-development |
 
 Load a reference when you need detailed patterns beyond what the skill covers.
