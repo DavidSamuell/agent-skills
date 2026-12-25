@@ -172,7 +172,7 @@ This portability gap is tracked in
 The `/spec` and `/plan` commands create working artifacts (`SPEC.md`, `tasks/plan.md`, `tasks/todo.md`). Treat them as **living documents** while the work is in progress:
 
 - Keep them in version control during development so the human and the agent have a shared source of truth.
-- Update them when scope or decisions change.
+- Update them when scope or decisions change. `tasks/plan.md` holds the decisions and `tasks/todo.md` holds the tasks and their status; if the approach changes, update the plan, then review the unchecked tasks before building more.
 - If your repo doesn’t want these files long‑term, delete them before merge or add the folder to `.gitignore` — the workflow doesn’t require them to be permanent.
 
 ### Working across sessions
