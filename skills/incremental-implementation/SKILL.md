@@ -93,7 +93,7 @@ When the question is whether a change *improves a measured result* (a prompt, mo
 1. **Write it down before running.** Add an entry to `tasks/experiments.md`: question, predicted result, baseline, the one thing that changes, metric, evaluation set, smallest difference that matters, and cost or time limit. Ask once for whatever the user hasn't given.
 2. **Test the plumbing.** Code that loads data or computes the metric still gets a normal test. Then run a handful of examples end to end.
 3. **Run baseline and candidate under the same conditions.** Stop and ask before going over the limit, using sensitive data in a new place, or writing to production.
-4. **Compare with uncertainty and per slice**, and read real failures. See `../../references/ml-evaluation-checklist.md`.
+4. **Compare with uncertainty and per slice**, and read real failures. See `references/shared/ml-evaluation-checklist.md`.
 5. **Record the verdict:** keep, drop or inconclusive, with the numbers and run ID. Always commit the record; commit the change itself only if it is kept.
 
 - **Long jobs:** submit the job, write the job ID and next step in `tasks/impl-notes.md`, and stop. Don't sit polling.
@@ -276,4 +276,4 @@ After completing all increments for a task:
 
 ## See Also
 
-Per-increment verification is the local check. Before declaring a task done, apply the project-wide Definition of Done as the final gate, the standing bar every increment clears regardless of the task. See `../../references/definition-of-done.md`.
+Per-increment verification is the local check. Before declaring a task done, apply the project-wide Definition of Done as the final gate, the standing bar every increment clears regardless of the task. See `references/shared/definition-of-done.md`.

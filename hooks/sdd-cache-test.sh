@@ -5,9 +5,9 @@
 #   CURL_STUB_STATUS  — printed when the hook probes a status code (pre hook,
 #                       invoked with -w); defaults to 000
 #   CURL_STUB_HEADERS — printed for header captures (post hook, no -w)
-# Every test URL is a public https:// host and every seeded cache entry uses
-# a fresh fetched_at, so the suite passes both with and without the SSRF /
-# TTL hardening of the hooks (issue #295).
+#   CURL_STUB_LOG     — if set, each invocation's arguments are appended here
+# Every seeded cache entry uses a fresh fetched_at, so the suite does not
+# depend on a TTL cap (issue #295).
 #
 # Run: bash hooks/sdd-cache-test.sh
 
@@ -30,6 +30,7 @@ cat > "$STUB_BIN/curl" <<'EOF'
 #!/bin/bash
 # Deterministic curl replacement. -w present => status probe (pre hook),
 # otherwise header capture (post hook).
+[ -n "${CURL_STUB_LOG:-}" ] && printf '%s\n' "$*" >> "$CURL_STUB_LOG"
 has_w=0
 for a in "$@"; do [ "$a" = "-w" ] && has_w=1; done
 if [ $has_w -eq 1 ]; then
@@ -72,6 +73,7 @@ run_hook() {
     CLAUDE_PROJECT_DIR="$proj" PATH="$STUB_BIN:$PATH" \
     CURL_STUB_STATUS="${CURL_STUB_STATUS:-000}" \
     CURL_STUB_HEADERS="${CURL_STUB_HEADERS:-}" \
+    CURL_STUB_LOG="${CURL_STUB_LOG:-}" \
     bash "hooks/$script" 2>&1 >/dev/null) || RC=$?
 }
 
@@ -239,6 +241,122 @@ CURL_STUB_STATUS=304 run_hook sdd-cache-pre.sh "$P" "$(pre_input "$URL")"
 assert_eq "pre serves the entry post wrote (exit 2)" "2" "$RC"
 served=$(printf '%s\n' "$ERR" | sed -n '/BEGIN CACHED CONTENT/,/END CACHED CONTENT/p' | sed '1d;$d')
 assert_eq "round-trip content byte-exact" "$BODY" "$served"
+
+# ── Test 16: post — large responses do not travel through argv ────────────
+printf '\nTest 16: post — cache a 2 MiB response\n'
+P="$TMPDIR/t16"; mkdir -p "$P"
+jq -n --arg url "$URL" '
+  {tool_input:{url:$url, prompt:"test prompt"},
+   tool_response:{result: (("x" * (2 * 1024 * 1024)) + "\nquotes: \" \\ $ ` ü end")}}
+' > "$P/input.json"
+CURL_STUB_HEADERS='HTTP/2 200
+etag: "large-etag"' \
+  run_hook sdd-cache-post.sh "$P" "$(cat "$P/input.json")"
+CF="$P/.claude/sdd-cache/$(hash_key "$URL").json"
+assert_eq "large response exits 0" "0" "$RC"
+assert_eq "large response has no errors" "" "$ERR"
+assert_eq "large response is cached" "1" "$([ -f "$CF" ] && echo 1 || echo 0)"
+if [ -f "$CF" ]; then
+  matches=$(jq -n --slurpfile input "$P/input.json" --slurpfile cache "$CF" \
+    '$input[0].tool_response.result == $cache[0].content')
+  assert_eq "large cached content is exact" "true" "$matches"
+  assert_eq "large response retains validator" '"large-etag"' "$(jq -r '.etag' "$CF")"
+fi
+assert_eq "no temporary cache files remain" "0" "$(find "$P/.claude/sdd-cache" -name '*.tmp' | wc -l | tr -d ' ')"
+
+# ── Test 17: SSRF guard — non-public URLs never reach curl (#295) ─────────
+printf '\nTest 17: non-public URLs are neither probed nor cached\n'
+for bad in \
+  "http://docs.example.com/guide" \
+  "https://169.254.169.254/latest/meta-data/" \
+  "https://127.0.0.1:8080/admin" \
+  "https://2130706433/" \
+  "https://0x7f000001/" \
+  "https://0177.0.0.1/" \
+  "https://[::1]/" \
+  "https://LocalHost./" \
+  "https://api.localhost/" \
+  "https://metadata.google.internal/computeMetadata/v1/" \
+  "https://printer.local/" \
+  "https://intranet/wiki" \
+  "https://Jenkins.:8443/job/" \
+  "https://docs.example.com@10.0.0.1/" \
+  "file:///etc/passwd"; do
+  P=$(mktemp -d "$TMPDIR/t17.XXXXXX")
+  LOG="$P/curl.log"
+  CURL_STUB_LOG="$LOG" CURL_STUB_HEADERS='HTTP/2 200
+etag: "e"' run_hook sdd-cache-post.sh "$P" "$(post_input "$bad" "body")"
+  seed_entry "$P" "$bad" "poisoned"
+  CURL_STUB_LOG="$LOG" CURL_STUB_STATUS=304 run_hook sdd-cache-pre.sh "$P" "$(pre_input "$bad")"
+  assert_eq "$bad: pre not served" "0" "$RC"
+  assert_eq "$bad: curl never called" "0" "$([ -s "$LOG" ] && echo 1 || echo 0)"
+done
+
+# ── Test 18: curl is pinned to https and never follows redirects ──────────
+printf '\nTest 18: revalidation and capture requests do not follow redirects\n'
+P="$TMPDIR/t18"; mkdir -p "$P"
+LOG="$P/curl.log"
+CURL_STUB_LOG="$LOG" CURL_STUB_HEADERS='HTTP/2 200
+etag: "e"' run_hook sdd-cache-post.sh "$P" "$(post_input "$URL" "body")"
+CURL_STUB_LOG="$LOG" CURL_STUB_STATUS=304 run_hook sdd-cache-pre.sh "$P" "$(pre_input "$URL")"
+assert_eq "public URL still served" "2" "$RC"
+assert_eq "both hooks called curl" "2" "$(wc -l < "$LOG" | tr -d ' ')"
+assert_eq "every call pins --proto =https" "2" "$(grep -c -- "--proto =https" "$LOG")"
+assert_eq "every call sets --max-redirs 0" "2" "$(grep -c -- "--max-redirs 0" "$LOG")"
+assert_eq "no call follows redirects (-L)" "0" "$(grep -cE -- '(^| )-L( |$)' "$LOG" || true)"
+
+# ── Test 19: post — non-2xx HEAD or tool_response.code is never cached ────
+printf '\nTest 19: non-2xx HEAD responses and error WebFetch replies are not cached\n'
+for case_spec in \
+  "301 redirect|HTTP/2 301
+location: https://docs.example.com/new
+etag: \"redirect-etag\"" \
+  "302 redirect with Last-Modified|HTTP/1.1 302 Found
+location: https://docs.example.com/new
+last-modified: Wed, 01 Jan 2026 00:00:00 GMT" \
+  "proxy CONNECT then 301|HTTP/1.1 200 Connection Established
+
+HTTP/2 301
+location: https://docs.example.com/new
+etag: \"redirect-etag\"" \
+  "404 error page with ETag|HTTP/1.1 404 Not Found
+etag: \"err-etag\"" \
+  "503 error page with ETag|HTTP/1.1 503 Service Unavailable
+etag: \"err-etag\""; do
+  label="${case_spec%%|*}"
+  hdrs="${case_spec#*|}"
+  P=$(mktemp -d "$TMPDIR/t19.XXXXXX")
+  seed_entry "$P" "$URL" "stale body"
+  CF="$P/.claude/sdd-cache/$(hash_key "$URL").json"
+  CURL_STUB_HEADERS="$hdrs" run_hook sdd-cache-post.sh "$P" "$(post_input "$URL" "fetched body")"
+  assert_eq "$label: exit 0" "0" "$RC"
+  assert_eq "$label: not cached and stale entry removed" "0" "$([ -f "$CF" ] && echo 1 || echo 0)"
+done
+
+# Non-2xx WebFetch tool_response.code must not cache even if HEAD returns 200.
+P="$TMPDIR/t19_errcode"; mkdir -p "$P"
+LOG="$P/curl.log"
+CF="$P/.claude/sdd-cache/$(hash_key "$URL").json"
+CURL_STUB_LOG="$LOG" CURL_STUB_HEADERS='HTTP/2 200
+etag: "ok-etag"' \
+  run_hook sdd-cache-post.sh "$P" \
+  "$(jq -n --arg url "$URL" '{tool_input:{url:$url, prompt:"p"}, tool_response:{result:"500 Internal Server Error", code:500}}')"
+assert_eq "non-2xx tool_response.code: exit 0" "0" "$RC"
+assert_eq "non-2xx tool_response.code: not cached" "0" "$([ -f "$CF" ] && echo 1 || echo 0)"
+assert_eq "non-2xx tool_response.code: curl skipped" "0" "$([ -s "$LOG" ] && echo 1 || echo 0)"
+
+# False-positive guard: proxy CONNECT + HTTP/2 200 (no reason phrase) and
+# object tool_response without .code still cache normally.
+P="$TMPDIR/t19_ok"; mkdir -p "$P"
+CF="$P/.claude/sdd-cache/$(hash_key "$URL").json"
+CURL_STUB_HEADERS='HTTP/1.1 200 Connection Established
+
+HTTP/2 200
+etag: "proxy-ok-etag"' \
+  run_hook sdd-cache-post.sh "$P" \
+  "$(jq -n --arg url "$URL" '{tool_input:{url:$url, prompt:"p"}, tool_response:{result:"valid body"}}')"
+assert_eq "proxy CONNECT + HTTP/2 200 without .code: cached" "1" "$([ -f "$CF" ] && echo 1 || echo 0)"
+assert_eq "proxy CONNECT + HTTP/2 200: etag stored" '"proxy-ok-etag"' "$(jq -r '.etag' "$CF" 2>/dev/null)"
 
 # ── Summary ──────────────────────────────────────────────────────────────
 printf '\n══════════════════════════════════════════\n'

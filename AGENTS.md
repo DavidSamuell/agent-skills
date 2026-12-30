@@ -29,6 +29,7 @@ The agent should automatically map user intent to skills:
 - Code review → `code-review-and-quality`
 - Refactoring / simplification → `code-simplification`
 - API or interface design → `api-and-interface-design`
+- Accessibility audit / a11y review → `accessibility-engineering`
 
 ### Lifecycle Mapping (Implicit Commands)
 
