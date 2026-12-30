@@ -79,7 +79,7 @@ For anything less than correct, **hint before you tell**: point to the area that
 - **Perfect score** → ready to merge, or proceed to `shipping-and-launch` for production work. If the code has not been reviewed yet, run `code-review-and-quality` first and re-quiz on anything it changes.
 - **Any miss** → user re-reads the indicated code, then answers two fresh questions on the same area.
 - If `tasks/brief.md` holds the user's prediction, say in one or two lines where it turned out wrong.
-- After a perfect score, offer to move the finished planning files to `tasks/archive/<feature>/` so the next piece of work starts clean: the brief, plan, task list and notes, plus `SPEC.md` unless the project keeps it as a living spec. Leave `tasks/experiments.md` in place; it is a running log. Move files only if the user agrees.
+- After a perfect score, offer to move the finished planning files to `tasks/archive/<feature>/` so the next piece of work starts clean: the brief, plan, task list and notes. Leave `SPEC.md` in place, because follow-up changes get a delta spec against it (Spec Evolution in `spec-driven-development`), and leave `tasks/experiments.md`; it is a running log. Move files only if the user agrees.
 - Record the result where the work is tracked (PR description, ticket comment, research notes): score, the question missed, and the explainer link.
 
 ## Common Rationalizations

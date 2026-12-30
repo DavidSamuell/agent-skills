@@ -1,6 +1,6 @@
 # Accessibility Checklist
 
-Quick reference for WCAG 2.1 AA compliance. Use when building or reviewing user-facing UI.
+Quick reference for WCAG 2.2 AA conformance. Use when building user-facing UI, and with `accessibility-engineering` when auditing and remediating it.
 
 ## Table of Contents
 
@@ -49,7 +49,7 @@ Quick reference for WCAG 2.1 AA compliance. Use when building or reviewing user-
 - [ ] Language declared (`<html lang="en">`)
 - [ ] Page has a descriptive `<title>`
 - [ ] Links distinguish from surrounding text (not by color alone)
-- [ ] Touch targets ≥ 44x44px on mobile
+- [ ] Touch targets meet 24x24 CSS px (SC 2.5.8, AA), including its spacing and exception rules; 44x44 CSS px is the enhanced AAA target (SC 2.5.5)
 - [ ] Meaningful empty states (not blank screens)
 
 ## Common HTML Patterns
@@ -123,9 +123,9 @@ Quick reference for WCAG 2.1 AA compliance. Use when building or reviewing user-
 ## Testing Tools
 
 ```bash
-# Automated audit
-npx --package=@axe-core/cli axe http://localhost:3000
-npx pa11y             # CLI accessibility checker
+# Automated audit (versions pinned for repeatable browser-driver behavior)
+npx --yes @axe-core/cli@4.13.0 http://localhost:3000 --exit
+npx --yes pa11y@9.1.1 http://localhost:3000
 
 # In browser
 # Chrome DevTools → Lighthouse → Accessibility

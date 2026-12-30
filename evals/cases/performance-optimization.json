@@ -3,6 +3,10 @@
   "trigger": {
     "positive": [
       {
+        "prompt": "Optimise the checkout",
+        "top_k": 1
+      },
+      {
         "prompt": "Optimize this N+1 query",
         "top_k": 1
       },
@@ -21,6 +25,14 @@
       {
         "prompt": "Core Web Vitals are failing, improve our LCP",
         "top_k": 3
+      },
+      {
+        "prompt": "This takes four seconds on two million rows. How do I make it fast?",
+        "top_k": 1
+      },
+      {
+        "prompt": "Why is this function slow? Here is the code.",
+        "top_k": 1
       }
     ],
     "negative": [
@@ -31,6 +43,10 @@
       {
         "prompt": "Design the public interface for the billing module",
         "owner": "api-and-interface-design"
+      },
+      {
+        "prompt": "Simplify this function, it works but it is hard to read.",
+        "owner": "code-simplification"
       }
     ]
   },

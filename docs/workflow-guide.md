@@ -107,7 +107,7 @@ The spec, build and review steps use the full list: [ML and LLM evaluation check
 | File | Holds |
 | --- | --- |
 | `tasks/brief.md` | Your problem and prediction |
-| `SPEC.md` | What to build and how to check it |
+| `SPEC.md` | What to build and how to check it. A later change to the same feature gets its own `SPEC-[change].md`. |
 | `tasks/plan.md` | Decisions, risks and open questions |
 | `tasks/todo.md` | Tasks and their status. This is the only task list. |
 | `tasks/impl-notes.md` | What the agent decided or changed on the way, and where to resume |
@@ -115,7 +115,7 @@ The spec, build and review steps use the full list: [ML and LLM evaluation check
 
 - **Issue tracker:** for each repository, choose the tracker (Jira, Linear, GitHub Issues) **or** `tasks/todo.md` for tasks, not both. To use a tracker, connect it to your agent and name it in `CLAUDE.md` or `AGENTS.md`. On the ticket, keep only the brief, the pull request link and your own short explanation.
 - **Research notes:** keep one page for each question: the question, your prediction, the result and what you learned. Link to the runs.
-- **When you finish:** move the finished files to `tasks/archive/[feature]/`, so that the next brief starts clean. `/agent-skills:quiz` offers to do this. In the Feature lane, ask the agent to do it.
+- **When you finish:** move the finished files in `tasks/` to `tasks/archive/[feature]/`, so that the next brief starts clean. Leave `SPEC.md` and `tasks/experiments.md` where they are. `/agent-skills:quiz` offers to do this. In the Feature lane, ask the agent to do it.
 
 ## 8. Set up once
 
