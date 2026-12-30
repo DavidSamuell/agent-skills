@@ -58,8 +58,14 @@ jobs:
       - name: Check shared-reference copies in skills
         run: node scripts/sync-shared-references.js --check
 
+      - name: Check generated agy skills
+        run: node scripts/build-agy-skills.js --check
+
       - name: Test shared-reference sync
         run: node --test scripts/sync-shared-references-test.js
+
+      - name: Test agy skill generator
+        run: node --test scripts/build-agy-skills-test.js
 
       - name: Test floor-guard reference
         run: node --test scripts/floor-guard-reference-test.js
@@ -166,6 +172,9 @@ jobs:
 
       - name: Check shared-reference copies in skills
         run: node scripts/sync-shared-references.js --check
+
+      - name: Check generated agy skills
+        run: node scripts/build-agy-skills.js --check
 
       - name: Validate commands across all tool directories
         run: node scripts/validate-commands.js
