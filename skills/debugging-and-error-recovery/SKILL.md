@@ -151,6 +151,8 @@ it('finds tasks with special characters in title', async () => {
 
 This test will prevent the same bug from recurring. It should fail without the fix and pass with it.
 
+Then use `shift-left` to look for an earlier check (a type, lint rule or assert) that would catch every bug of the same class, and offer it to the user.
+
 ### Step 6: Verify End-to-End
 
 After fixing, verify the complete scenario with the repository's own commands (npm shown):
