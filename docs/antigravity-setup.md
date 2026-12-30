@@ -62,6 +62,20 @@ Use the native plugin skills directly while that importer limitation applies:
 | `/webperf` | Select `web-performance-auditor` from `/agents` | This workflow is a persona, not a skill |
 | `/a11y` | `/agent-skills:accessibility-engineering` | Audits an interface for WCAG 2.2 AA and remediates the violations found |
 
+### Shortcuts in this fork: `/as-build`, `/as-review`, `/as-ship`
+
+`agy` has no custom-command format, so this fork ships the three commands whose steps are missing from the skills as skills of their own, in [`agy-skills/`](../agy-skills). They only run when you type them.
+
+| Shortcut | Adds to the skill |
+|----------|-------------------|
+| `/as-build`, `/as-build auto`, `/as-build experiment <question>` | Picks the next task, checks it against the plan, keeps the build notes, and runs the whole plan after one approval |
+| `/as-review` | Waits for you to choose which findings to fix |
+| `/as-ship` | Three separate reviews, then one GO or NO-GO decision |
+
+Install them with [agent-toolkit](https://github.com/DavidSamuell/agent-toolkit) (`python3 manage.py install --group agent-skills --group agy-shortcuts --agent agy`), or copy the three folders into `~/.agents/skills/`. They call the main skills by their plain names, so install those the same way, not as an `agy` plugin.
+
+The folder is generated from `.claude/commands/`. After editing one of those commands or the reviewer personas, run `node scripts/build-agy-skills.js`; CI fails if it is out of date.
+
 Do not add YAML frontmatter to the TOML files as a workaround. Gemini CLI reads the parallel TOML command format with a strict parser, and `---` frontmatter makes those files invalid TOML without changing Antigravity's conversion behavior.
 
 ---

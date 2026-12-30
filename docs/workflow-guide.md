@@ -130,9 +130,11 @@ These steps use [agent-toolkit](https://github.com/DavidSamuell/agent-toolkit). 
 3. Install the automatic loops when you need them: `python3 manage.py install --group aae --group meta-harness --agent claude`
 
 <details>
-<summary><b>Codex and OMP</b></summary>
+<summary><b>Codex, OMP and Antigravity CLI</b></summary>
 
-The `/agent-skills:` commands are for Claude Code. In Codex, call the skill with `$`. In OMP, name the skill in your message.
+The `/agent-skills:` commands are for Claude Code. In Codex, call the skill with `$`. In OMP, name the skill in your message. In Antigravity CLI (`agy`), type `/` and the skill name, such as `/planning-and-task-breakdown`.
+
+`agy` also has three shortcuts that work like the Claude Code commands: `/as-build` (with `auto` and `experiment`), `/as-review` and `/as-ship`. See the [Antigravity setup](antigravity-setup.md#shortcuts-in-this-fork-as-build-as-review-as-ship).
 
 | Claude Code command | Skill name |
 | --- | --- |
