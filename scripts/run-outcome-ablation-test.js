@@ -10,7 +10,7 @@ const { execFileSync, spawnSync } = require('node:child_process');
 const test = require('node:test');
 const {
   parseArgs, listSections, stripSection, buildArms, makeVariantPlugin, parseStream, summarize,
-  summaryMarkdown, claudeArgs, LEAN_DROP, TEST_PATH,
+  summaryMarkdown, claudeArgs, LEAN_DROP, TEST_PATH, wilson, diffRange,
 } = require('./run-outcome-ablation');
 
 const RUNNER = path.join(__dirname, 'run-outcome-ablation.js');
@@ -44,7 +44,7 @@ test('stripSection removes exactly one section', () => {
 
 test('parseArgs defaults and validation', () => {
   const opts = parseArgs([]);
-  assert.deepEqual(opts.arms, ['none', 'full', 'lean']);
+  assert.deepEqual(opts.arms, ['none', 'full', 'full-aa', 'lean']);
   assert.equal(opts.runs, 3);
   assert.deepEqual(opts.leanDrop, LEAN_DROP);
   assert.throws(() => parseArgs(['--runs', '0']), /positive integer/);
@@ -126,7 +126,33 @@ test('summarize and summaryMarkdown aggregate per arm', () => {
   assert.equal(rows[0].meanCost, 2);
   assert.equal(rows[1].fired, 1);
   const md = summaryMarkdown(rows, { timestamp: 't', model: 'm', claudeVersion: 'v', cases: ['a'], runs: 2 });
-  assert.match(md, /\| none \| 1 \| 2 \| 50% \| 2\.00 \| 5\.0 \| 0 \| 0 \|/);
+  assert.match(md, /\| none \| 1 \| 2 \| 50% \| 9-91% \| 2\.00 \| 5\.0 \| 0 \| 0 \|/);
+  assert.match(md, /full vs none: \+50 points \(95% range -\d+ to \+\d+\): not distinguishable from none/);
+});
+
+test('wilson and diffRange give honest ranges', () => {
+  const [lo, hi] = wilson(0, 3);
+  assert.equal(lo, 0);
+  assert.ok(hi > 0.5 && hi < 0.6, `0/3 upper bound ${hi}`);
+  const [l2, h2] = wilson(15, 15);
+  assert.ok(l2 > 0.75 && h2 === 1);
+  const [d, dlo, dhi] = diffRange({ passed: 15, runs: 15 }, { passed: 0, runs: 15 });
+  assert.equal(d, 1);
+  assert.ok(dlo > 0.5 && dhi <= 1.0001, `${dlo} ${dhi}`);
+  const [, slo, shi] = diffRange({ passed: 9, runs: 15 }, { passed: 10, runs: 15 });
+  assert.ok(slo < 0 && shi > 0, 'a one-run gap on 15 runs is not a result');
+});
+
+test('the summary reports the A/A check when both full arms ran', () => {
+  const rows = summarize([
+    { arm: 'full', passed: true, cost: 1, turns: 1, skills: [] },
+    { arm: 'full', passed: false, cost: 1, turns: 1, skills: [] },
+    { arm: 'full-aa', passed: true, cost: 1, turns: 1, skills: [] },
+    { arm: 'full-aa', passed: true, cost: 1, turns: 1, skills: [] },
+  ]);
+  const md = summaryMarkdown(rows, { timestamp: 't', model: 'm', claudeVersion: 'v', cases: ['a'], runs: 2 });
+  assert.match(md, /A\/A check, full vs full-aa \(identical setups\): -50 points/);
+  assert.doesNotMatch(md, /vs none/);
 });
 
 test('TEST_PATH recognizes common test file layouts', () => {
@@ -139,7 +165,7 @@ test('TEST_PATH recognizes common test file layouts', () => {
 test('the shipped sample cases load, and fail before any fix', () => {
   const res = run(['--dry-run']);
   assert.equal(res.status, 0, res.stderr);
-  assert.match(res.stdout, /2 case\(s\) x 3 arm\(s\) x 3 run\(s\) = 18 agent run\(s\)/);
+  assert.match(res.stdout, /2 case\(s\) x 4 arm\(s\) x 3 run\(s\) = 24 agent run\(s\)/);
   assert.match(res.stdout, /arm none: claude .*\(no plugin\)/);
   assert.match(res.stdout, /arm lean: .*drop test-driven-development/);
   for (const name of ['paginate-last-page', 'parse-duration-units']) {
@@ -215,6 +241,38 @@ echo '{"type":"result","total_cost_usd":2,"num_turns":1}'
   assert.equal(res.status, 0, res.stderr);
   assert.equal((res.stdout.match(/none tiny #/g) || []).length, 2);
   assert.match(res.stdout, /stopping: spent \$4\.00 of the \$3 cap/);
+});
+
+test('--verify-case checks fail-before and pass-after, and records it', () => {
+  const repo = tmp('src-repo-');
+  const g = (...args) => execFileSync('git', args, { cwd: repo, env: { ...process.env,
+    GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@example.com', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@example.com' } });
+  g('init', '-q', '-b', 'main');
+  fs.writeFileSync(path.join(repo, 'answer.txt'), 'wrong\n');
+  g('add', '-A'); g('commit', '-q', '-m', 'start');
+  fs.writeFileSync(path.join(repo, 'answer.txt'), 'right\n');
+  fs.mkdirSync(path.join(repo, 'test'));
+  fs.writeFileSync(path.join(repo, 'test', 'expected.txt'), 'right\n');
+  g('add', '-A'); g('commit', '-q', '-m', 'fix the answer');
+  const outcome = tmp('outcome-');
+  assert.equal(run(['--new-case', 'answer', '--from', repo, '--commit', 'HEAD'], { AGENT_SKILLS_OUTCOME_DIR: outcome }).status, 0);
+  const file = path.join(outcome, 'answer', 'case.json');
+  const data = JSON.parse(fs.readFileSync(file, 'utf8'));
+  Object.assign(data, { prompt: 'The answer is wrong', check: 'diff answer.txt test/expected.txt' });
+  fs.writeFileSync(file, JSON.stringify(data));
+  const warn = run(['--dry-run'], { AGENT_SKILLS_OUTCOME_DIR: outcome });
+  assert.match(warn.stdout, /not checked with --verify-case yet: answer/);
+  const res = run(['--verify-case', 'answer', '--from', repo], { AGENT_SKILLS_OUTCOME_DIR: outcome });
+  assert.equal(res.status, 0, res.stdout + res.stderr);
+  assert.match(res.stdout, /before the fix .*FAILS, as it should/);
+  assert.match(res.stdout, /after the fix .*PASSES, as it should/);
+  assert.deepEqual(Object.keys(JSON.parse(fs.readFileSync(file, 'utf8')).verified), ['before', 'after', 'on']);
+  assert.doesNotMatch(run(['--dry-run'], { AGENT_SKILLS_OUTCOME_DIR: outcome }).stdout, /not checked/);
+  // A check that already passes before the fix is refused and not recorded.
+  fs.writeFileSync(path.join(outcome, 'answer', 'case.json'), JSON.stringify({ ...data, check: 'true' }));
+  const bad = run(['--verify-case', 'answer', '--from', repo], { AGENT_SKILLS_OUTCOME_DIR: outcome });
+  assert.equal(bad.status, 1);
+  assert.match(bad.stdout, /PASSES, so this case measures nothing/);
 });
 
 test('--new-case builds a case from a commit and its changed tests', () => {

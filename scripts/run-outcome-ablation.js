@@ -7,6 +7,8 @@
 //
 //   none      no agent-skills plugin at all (the user-level install is switched off)
 //   full      this checkout loaded as the plugin
+//   full-aa   the same as full, run again: the A/A control. full vs full-aa shows how much
+//             results move by chance alone
 //   lean      this checkout minus the broad process skills (see LEAN_DROP)
 //   minus:<skill>#<n>  with --sections <skill>: the full plugin minus one "## " section of
 //                      that skill, one arm per section
@@ -15,6 +17,7 @@
 //   node scripts/run-outcome-ablation.js --model claude-opus-5-5 --runs 1 --max-cost-usd 5
 //   node scripts/run-outcome-ablation.js --model claude-opus-5-5 --sections test-driven-development
 //   node scripts/run-outcome-ablation.js --new-case fix-paging --from ~/src/app --commit abc1234
+//   node scripts/run-outcome-ablation.js --verify-case fix-paging --from ~/src/app
 //
 // Every run is a real model call on your account. Pin --model and record the Claude Code
 // version (it is written into the summary) whenever you report numbers.
@@ -47,11 +50,12 @@ const LEAN_DROP = [
 const PLUGIN_PARTS = ['.claude-plugin', '.claude', 'skills', 'commands', 'agents', 'hooks', 'references', 'plugin.json', 'AGENTS.md'];
 const TEST_PATH = /(^|\/)(tests?|__tests__|spec|specs)\/|[._-](test|spec)\.[A-Za-z0-9]+$|(^|\/)test_[^/]+\.py$/;
 const VALID_NAME = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+const ARMS = ['none', 'full', 'full-aa', 'lean'];
 
 // ---------- arguments ----------
 
 function parseArgs(argv) {
-  const opts = { runs: 3, arms: ['none', 'full', 'lean'], cases: [], leanDrop: LEAN_DROP.slice(), dryRun: false,
+  const opts = { runs: 3, arms: ARMS.slice(), cases: [], leanDrop: LEAN_DROP.slice(), dryRun: false,
     maxCostUsd: null, perRunUsd: 3, sections: null, model: null, keep: false, pluginId: INSTALLED_PLUGIN_ID };
   const take = (i) => {
     if (argv[i + 1] === undefined) throw new Error(`${argv[i]} needs a value`);
@@ -73,11 +77,12 @@ function parseArgs(argv) {
     else if (a === '--new-case') opts.newCase = take(i++);
     else if (a === '--from') opts.from = take(i++);
     else if (a === '--commit') opts.commit = take(i++);
+    else if (a === '--verify-case') opts.verifyCase = take(i++);
     else throw new Error(`unknown argument: ${a}`);
   }
   if (!Number.isInteger(opts.runs) || opts.runs < 1) throw new Error('--runs must be a positive integer');
   for (const arm of opts.arms) {
-    if (!['none', 'full', 'lean'].includes(arm)) throw new Error(`unknown arm: ${arm} (none, full, lean)`);
+    if (!ARMS.includes(arm)) throw new Error(`unknown arm: ${arm} (${ARMS.join(', ')})`);
   }
   if (opts.sections && !VALID_NAME.test(opts.sections)) throw new Error('--sections takes a skill name');
   return opts;
@@ -235,12 +240,57 @@ function summarize(records) {
     meanCost: s.runs ? s.cost / s.runs : 0, meanTurns: s.runs ? s.turns / s.runs : 0 }));
 }
 
+// 95% Wilson score interval for a pass rate: honest at small n and at 0% or 100%.
+function wilson(passed, runs, z = 1.96) {
+  if (!runs) return [0, 1];
+  const p = passed / runs;
+  const denom = 1 + (z * z) / runs;
+  const centre = (p + (z * z) / (2 * runs)) / denom;
+  const half = (z * Math.sqrt((p * (1 - p)) / runs + (z * z) / (4 * runs * runs))) / denom;
+  return [Math.max(0, centre - half), Math.min(1, centre + half)];
+}
+
+// 95% range for the difference of two pass rates (Newcombe's method, from the two Wilson intervals).
+function diffRange(a, b) {
+  const [l1, u1] = wilson(a.passed, a.runs);
+  const [l2, u2] = wilson(b.passed, b.runs);
+  const p1 = a.runs ? a.passed / a.runs : 0;
+  const p2 = b.runs ? b.passed / b.runs : 0;
+  const d = p1 - p2;
+  return [d, d - Math.sqrt((p1 - l1) ** 2 + (u2 - p2) ** 2), d + Math.sqrt((u1 - p1) ** 2 + (p2 - l2) ** 2)];
+}
+
+const pts = (x) => `${x >= 0 ? '+' : ''}${Math.round(x * 100)}`;
+
+function differences(rows) {
+  const byArm = new Map(rows.map((r) => [r.arm, r]));
+  const lines = [];
+  const base = byArm.get('none');
+  if (base) {
+    for (const r of rows) {
+      if (r.arm === 'none') continue;
+      const [d, lo, hi] = diffRange(r, base);
+      const verdict = lo > 0 ? 'better than none' : hi < 0 ? 'worse than none' : 'not distinguishable from none';
+      lines.push(`- ${r.arm} vs none: ${pts(d)} points (95% range ${pts(lo)} to ${pts(hi)}): ${verdict}`);
+    }
+  }
+  if (byArm.get('full') && byArm.get('full-aa')) {
+    const [d, lo, hi] = diffRange(byArm.get('full'), byArm.get('full-aa'));
+    lines.push(`- A/A check, full vs full-aa (identical setups): ${pts(d)} points (95% range ${pts(lo)} to ${pts(hi)}). ` +
+      'A gap between two arms no bigger than this is chance.');
+  }
+  return lines.length ? `\n## Differences\n\n${lines.join('\n')}\n` : '';
+}
+
 function summaryMarkdown(rows, meta) {
   const head = `# Outcome ablation ${meta.timestamp}\n\nModel: ${meta.model} · Claude Code: ${meta.claudeVersion} · cases: ${meta.cases.join(', ')} · runs per arm per case: ${meta.runs}\n\n`;
-  const table = ['| Arm | Passed | Runs | Pass rate | Mean cost (USD) | Mean turns | Runs where a skill fired | Errors |',
-    '|---|---:|---:|---:|---:|---:|---:|---:|',
-    ...rows.map((r) => `| ${r.arm}${r.label ? ` (${r.label})` : ''} | ${r.passed} | ${r.runs} | ${(r.passRate * 100).toFixed(0)}% | ${r.meanCost.toFixed(2)} | ${r.meanTurns.toFixed(1)} | ${r.fired} | ${r.errors} |`)].join('\n');
-  return `${head}${table}\n\nPass = the case's hidden check passed after the run. With 3 runs per arm on a handful of cases, treat differences under about 15 points as noise.\n`;
+  const table = ['| Arm | Passed | Runs | Pass rate | 95% range | Mean cost (USD) | Mean turns | Runs where a skill fired | Errors |',
+    '|---|---:|---:|---:|---:|---:|---:|---:|---:|',
+    ...rows.map((r) => {
+      const [lo, hi] = wilson(r.passed, r.runs);
+      return `| ${r.arm}${r.label ? ` (${r.label})` : ''} | ${r.passed} | ${r.runs} | ${(r.passRate * 100).toFixed(0)}% | ${Math.round(lo * 100)}-${Math.round(hi * 100)}% | ${r.meanCost.toFixed(2)} | ${r.meanTurns.toFixed(1)} | ${r.fired} | ${r.errors} |`;
+    })].join('\n');
+  return `${head}${table}\n${differences(rows)}\nPass = the case's hidden check passed after the run. Ranges treat every run as independent, which runs of the same case are not, so read them as the smallest honest uncertainty. A difference whose range crosses zero is not a result.\n`;
 }
 
 function claudeVersion() {
@@ -252,6 +302,10 @@ function runAblation(opts) {
   const cases = loadCases(opts.cases);
   if (!cases.length) throw new Error('no outcome cases under evals/outcome/');
   const arms = buildArms(opts);
+  const unverified = cases.filter((c) => !(c.verified && c.verified.before === 'fail')).map((c) => c.name);
+  if (unverified.length) {
+    console.log(`warning: not checked with --verify-case yet: ${unverified.join(', ')}. A case whose hidden check passes before any fix measures nothing.`);
+  }
   const total = cases.length * arms.length * opts.runs;
   console.log(`${cases.length} case(s) x ${arms.length} arm(s) x ${opts.runs} run(s) = ${total} agent run(s)`);
   if (opts.dryRun) {
@@ -341,16 +395,55 @@ function newCase(opts) {
   };
   fs.writeFileSync(path.join(dir, 'case.json'), JSON.stringify(caseJson, null, 2) + '\n');
   console.log(`created ${dir}: repo/ at ${parent.slice(0, 12)}, ${tests.length} hidden test file(s)`);
-  console.log('Next: edit case.json (prompt and check), then confirm the check FAILS on repo/ as it is and PASSES on the merged commit.');
+  console.log(`Next: edit case.json (prompt and check), then run --verify-case ${opts.newCase} --from ${opts.from} to confirm the check FAILS on repo/ and PASSES on the merged commit.`);
   if (!tests.length) console.log('No test files changed in that commit; add hidden/ tests by hand.');
   return 0;
+}
+
+// ---------- verify a case: the hidden check must fail before the fix and pass after it ----------
+
+function verifyCase(opts) {
+  const [testCase] = loadCases([opts.verifyCase]);
+  const result = { before: null, after: null };
+  const before = materialize(testCase);
+  try {
+    result.before = runCheck(testCase, before).passed ? 'pass' : 'fail';
+  } finally {
+    fs.rmSync(before, { recursive: true, force: true });
+  }
+  console.log(`before the fix (repo/ + hidden tests): check ${result.before === 'fail' ? 'FAILS, as it should' : 'PASSES, so this case measures nothing'}`);
+  const source = testCase.source || {};
+  if (source.commit && opts.from) {
+    const repo = path.resolve(opts.from.replace(/^~(?=$|\/)/, os.homedir()));
+    const after = fs.mkdtempSync(path.join(os.tmpdir(), `outcome-${testCase.name}-after-`));
+    try {
+      const tar = execFileSync('git', ['archive', '--format=tar', source.commit], { cwd: repo, maxBuffer: 512 * 1024 * 1024 });
+      execFileSync('tar', ['-x', '-C', after], { input: tar });
+      result.after = runCheck(testCase, after).passed ? 'pass' : 'fail';
+    } finally {
+      fs.rmSync(after, { recursive: true, force: true });
+    }
+    console.log(`after the fix (merged commit ${source.commit.slice(0, 12)} + hidden tests): check ${result.after === 'pass' ? 'PASSES, as it should' : 'FAILS, so the check or the case is wrong'}`);
+  } else {
+    console.log(source.commit ? 'after the fix: not checked; pass --from <the source repo> to check the merged commit'
+      : 'after the fix: not checked; this case has no source commit');
+  }
+  const ok = result.before === 'fail' && result.after !== 'fail';
+  if (ok) {
+    const file = path.join(testCase.dir, 'case.json');
+    const data = JSON.parse(fs.readFileSync(file, 'utf8'));
+    data.verified = { before: result.before, after: result.after || 'not checked', on: new Date().toISOString().slice(0, 10) };
+    fs.writeFileSync(file, JSON.stringify(data, null, 2) + '\n');
+    console.log(`recorded in ${testCase.name}/case.json`);
+  }
+  return ok ? 0 : 1;
 }
 
 function main(argv = process.argv.slice(2)) {
   let opts;
   try {
     opts = parseArgs(argv);
-    process.exitCode = opts.newCase ? newCase(opts) : runAblation(opts);
+    process.exitCode = opts.newCase ? newCase(opts) : opts.verifyCase ? verifyCase(opts) : runAblation(opts);
   } catch (error) {
     console.error(error.message);
     process.exitCode = 2;
@@ -360,4 +453,4 @@ function main(argv = process.argv.slice(2)) {
 if (require.main === module) main();
 
 module.exports = { parseArgs, listSections, stripSection, buildArms, makeVariantPlugin, parseStream, summarize,
-  summaryMarkdown, claudeArgs, loadCases, newCase, LEAN_DROP, TEST_PATH, OUTCOME_DIR };
+  summaryMarkdown, claudeArgs, loadCases, newCase, verifyCase, wilson, diffRange, LEAN_DROP, TEST_PATH, OUTCOME_DIR, ARMS };
