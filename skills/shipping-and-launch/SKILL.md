@@ -25,6 +25,7 @@ Ship with confidence. The goal is not just to deploy — it's to deploy safely, 
 - [ ] Build succeeds with no warnings
 - [ ] Lint and type checking pass
 - [ ] Code reviewed and approved
+- [ ] For agent-written code, the owner passed the `explain-and-quiz` quiz on the final version
 - [ ] No TODO comments that should be resolved before launch
 - [ ] No `console.log` debugging statements in production code
 - [ ] Error handling covers expected failure modes

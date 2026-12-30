@@ -1,6 +1,6 @@
 # Agent Skills
 
-> **Fork of [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills)** adding four critical-thinking skills from the *Finding your unknowns* field guide and *Critical thinking when agents do the work*: `blind-spot-pass`, `reference-driven-development`, `implementation-notes` and `explain-and-quiz`, with `/blind-spot`, `/reference`, `/impl-notes`, `/pitch` and `/quiz`.
+> **Fork of [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills)** adding four critical-thinking skills from the *Finding your unknowns* field guide and *Critical thinking when agents do the work*: `blind-spot-pass`, `reference-driven-development`, `implementation-notes` and `explain-and-quiz`, with `/blind-spot`, `/reference`, `/impl-notes`, and `/pitch`.
 
 > **📖 Start here: [Workflow Guide](docs/workflow-guide.md)**. Which commands to run, and when, for fixes, experiments, features and high-stakes work.
 
@@ -21,11 +21,13 @@ Skills encode the workflows, quality gates, and best practices that senior engin
   /spec          /plan          /build        /test         /review       /ship
 ```
 
+This fork adds `/explain-and-quiz` between `/review` and `/ship`: you explain agent-written code before you merge it.
+
 ---
 
 ## Commands
 
-16 slash commands that map to the development lifecycle. Each one activates the right skills automatically.
+15 slash commands that map to the development lifecycle. Each one activates the right skills automatically.
 
 | What you're doing | Command | Key principle |
 |-------------------|---------|---------------|
@@ -43,7 +45,7 @@ Skills encode the workflows, quality gates, and best practices that senior engin
 | Use code as the spec | `/reference` | Explain it before you copy it |
 | Log decisions while building | `/impl-notes` | Conservative, logged deviations |
 | Pitch the change to reviewers | `/pitch` | Lead with the demo |
-| Prove you understand it | `/quiz` | Merge only on a perfect score |
+| Prove you understand it | `/explain-and-quiz` (a skill you call directly) | Merge only on a perfect score |
 | Turn a fix into a check | `/shift-left` | A check counts once you've seen it fail |
 
 In Claude Code these install as plugin commands. Where a built-in command has the same name, as `/review` does, use the namespaced form: `/agent-skills:review`.
@@ -370,9 +372,9 @@ The portable core stays in shared directories. Host-specific paths are native di
 |---|---|---|
 | Shared workflow core | `skills/` (30 skills) | Portable `SKILL.md` workflows used by every integration |
 | Shared review material | `agents/` (5 personas), `references/` (9 checklists) | Specialist reviewers and pack-level checklists carried by whole-repo installs |
-| Claude Code adapter | `.claude/commands/` (16 commands), `.claude-plugin/`, `hooks/` | Slash-command wrappers, marketplace metadata, and lifecycle hooks |
-| Gemini CLI adapter | `.gemini/commands/` (16 commands) | Gemini-native TOML command wrappers |
-| Antigravity CLI adapter | `commands/` (16 commands), `plugin.json` | Legacy TOML wrappers and the root plugin manifest; see the [known wrapper limitation](docs/antigravity-setup.md#lifecycle-workflows-and-command-compatibility) |
+| Claude Code adapter | `.claude/commands/` (15 commands), `.claude-plugin/`, `hooks/` | Slash-command wrappers, marketplace metadata, and lifecycle hooks |
+| Gemini CLI adapter | `.gemini/commands/` (15 commands) | Gemini-native TOML command wrappers |
+| Antigravity CLI adapter | `commands/` (15 commands), `plugin.json` | Legacy TOML wrappers and the root plugin manifest; see the [known wrapper limitation](docs/antigravity-setup.md#lifecycle-workflows-and-command-compatibility) |
 | Codex adapter | `.codex-plugin/`, `.agents/plugins/` | Codex plugin metadata and marketplace registration; Codex consumes `skills/` directly |
 | GitHub Copilot CLI adapter | `plugin.json` | Root plugin metadata; Copilot CLI discovers `skills/` by convention and does not register the lifecycle wrappers |
 | Contributor tooling | `scripts/`, `evals/` (30 case files), `.github/workflows/` | Validation, routing evals, and CI |

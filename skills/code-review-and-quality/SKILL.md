@@ -215,6 +215,8 @@ For agent-written changes, end the review with two short lists:
 - **Decisions nobody approved:** each default, assumption or trade-off that isn't in the spec, plan or implementation notes, with file:line
 - **Not verified:** the checks that did not run, and what could still be wrong with every test passing
 
+After the fixes, `explain-and-quiz` checks that the person merging the change understands it. Review first: a quiz on code that review then changes proves nothing.
+
 ## Multi-Model Review Pattern
 
 Use different models for different review perspectives:

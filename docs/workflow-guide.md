@@ -3,7 +3,7 @@
 **You think first and you make the decisions. The agent explores, builds and checks.**
 Choose a lane, type the commands, and stop where the lane says stop.
 
-**Contents:** [Choose a lane](#1-choose-a-lane) · [Brief](#2-write-the-brief-5-minutes-no-agent) · [Feature](#3-feature-lane) · [High stakes](#4-high-stakes-add-these-four-steps) · [Experiment](#5-experiment-lane) · [Rules](#6-rules-that-always-apply) · [Files](#7-where-things-live) · [Setup](#8-set-up-once) · [Stay sharp](#9-stay-sharp)
+**Contents:** [Choose a lane](#1-choose-a-lane) · [Brief](#2-write-the-brief-5-minutes-no-agent) · [Feature](#3-feature-lane) · [High stakes](#4-high-stakes-add-these-three-steps) · [Experiment](#5-experiment-lane) · [Rules](#6-rules-that-always-apply) · [Files](#7-where-things-live) · [Setup](#8-set-up-once) · [Stay sharp](#9-stay-sharp)
 
 ## 1. Choose a lane
 
@@ -13,8 +13,8 @@ Choose by what a wrong result costs, not by how big the task is.
 | --- | --- | --- |
 | **Fix** | A bug or a small change you can undo | `/agent-skills:test` → `/agent-skills:review` |
 | **Experiment** | The question is "does this change improve the number?" | `/agent-skills:build experiment [question]` |
-| **Feature** | New work that is internal or easy to undo | Brief → `/agent-skills:spec` → `/agent-skills:plan` → `/agent-skills:build auto` → `/agent-skills:review` |
-| **High stakes** | Production writes, sensitive data, a model release, login or permissions, or an area you don't know | The Feature lane, plus the four steps in section 4 |
+| **Feature** | New work that is internal or easy to undo | Brief → `/agent-skills:spec` → `/agent-skills:plan` → `/agent-skills:build auto` → `/agent-skills:review` → `/agent-skills:explain-and-quiz` |
+| **High stakes** | Production writes, sensitive data, a model release, login or permissions, or an area you don't know | The Feature lane, plus the three steps in section 4 |
 
 For a typo or a one-line change, read the diff and move on.
 
@@ -44,18 +44,22 @@ If you can't fill in a line, write "don't know". The spec step will ask you abou
 | Plan | `/agent-skills:plan` | Read the decisions (D1, D2, ...). For each one: agree, change it, or ask "what breaks if we choose the other option?" Then approve. |
 | Build | **New session.** `/agent-skills:build auto` | Type `approve`. Come back when it stops or finishes. |
 | Review | **New session.** `/agent-skills:review` | Read "Decisions nobody approved" and "Not verified" first. Then say which findings to fix, for example "fix 1, 2 and 4". |
-| Merge | | Explain the change out loud in 60 seconds. If you can't, run `/agent-skills:quiz`. |
+| Quiz | `/agent-skills:explain-and-quiz` | Write the three decisions that matter in your own words, then answer five questions. If you miss one, use the hint, re-read that code and answer two new ones. |
+| Merge | | Merge when every answer is right. |
+
+**Skip the quiz** when you can see the whole change in a small diff. Instead, explain it out loud in 60 seconds. Quiz after the review fixes, not before, because fixes change the code.
 
 You don't need to attach files or start the notes. The commands find the brief, spec, plan and task list, and keep the notes themselves.
 
 **If the approach changes during the build:** update `tasks/plan.md` first, then check every unfinished task in `tasks/todo.md`. You can say: "The approach changed: [what]. Follow the plan-change steps."
 
-## 4. High stakes: add these four steps
+## 4. High stakes: add these three steps
 
 1. **Before the spec:** run `/agent-skills:blind-spot`, then `/agent-skills:interview-me`. Tell it what you know well and what you don't. Run the spec in the same session so that it uses your answers.
 2. **During the build:** use `/agent-skills:build` (one task, then stop) for tasks that touch data, production or permissions. Use `auto` for the rest.
-3. **After the review fixes:** run `/agent-skills:quiz`. Merge only when every answer is right.
-4. **Before release:** run `/agent-skills:ship`. It gives GO or NO-GO with a rollback plan.
+3. **Before release:** run `/agent-skills:ship`. It gives GO or NO-GO with a rollback plan, and checks that you passed the quiz on the final code.
+
+Never skip the quiz in this lane, even for a small diff.
 
 ## 5. Experiment lane
 
@@ -115,7 +119,7 @@ The spec, build and review steps use the full list: [ML and LLM evaluation check
 
 - **Issue tracker:** for each repository, choose the tracker (Jira, Linear, GitHub Issues) **or** `tasks/todo.md` for tasks, not both. To use a tracker, connect it to your agent and name it in `CLAUDE.md` or `AGENTS.md`. On the ticket, keep only the brief, the pull request link and your own short explanation.
 - **Research notes:** keep one page for each question: the question, your prediction, the result and what you learned. Link to the runs.
-- **When you finish:** move the finished files in `tasks/` to `tasks/archive/[feature]/`, so that the next brief starts clean. Leave `SPEC.md` and `tasks/experiments.md` where they are. `/agent-skills:quiz` offers to do this. In the Feature lane, ask the agent to do it.
+- **When you finish:** move the finished files in `tasks/` to `tasks/archive/[feature]/`, so that the next brief starts clean. Leave `SPEC.md` and `tasks/experiments.md` where they are. `/agent-skills:explain-and-quiz` offers to do this. If you skipped the quiz, ask the agent to do it.
 
 ## 8. Set up once
 
@@ -140,7 +144,7 @@ The `/agent-skills:` commands are for Claude Code. In Codex, call the skill with
 | `build experiment` | `incremental-implementation`, and say "use Experiment Slices" |
 | `test` | `test-driven-development` |
 | `review` | `code-review-and-quality` |
-| `quiz` | `explain-and-quiz` |
+| `explain-and-quiz` | `explain-and-quiz` |
 | `shift-left` | `shift-left` |
 | `ship` | `shipping-and-launch` |
 
@@ -191,7 +195,7 @@ In Claude Code, keep the `/agent-skills:` prefix. Plain `/plan` and `/review` st
 This guide prevents two problems:
 
 - **Intent debt:** the request was unclear, so the agent filled the gaps with its own choices. The brief, spec and "Decisions nobody approved" list prevent this.
-- **Comprehension debt:** the tests pass, but you can't explain the code. The 60-second explanation and the quiz prevent this.
+- **Comprehension debt:** the tests pass, but you can't explain the code. The quiz prevents this.
 
 Sources:
 
