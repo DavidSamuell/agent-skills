@@ -17,4 +17,6 @@ Output a structured review with specific file:line references and fix recommenda
 For agent-written changes, finish with the two lists the skill describes: decisions nobody approved, and what was not verified.
 
 Do not fix anything until the user chooses. Then fix one finding at a time, running the checks after each, and record any Critical or Required finding the user declines, with their reason, under Decisions in tasks/impl-notes.md (or in the PR if there is no notes file).
+
+Once the chosen fixes are done, or there was nothing to fix, recommend /explain-and-quiz as the next step before merging agent-written code. Skip it when the whole change is visible in a small diff.
 """
