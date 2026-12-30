@@ -37,7 +37,7 @@ This skill does not decide anything and does not propose a solution. Its output 
 
 ### Step 1: Calibrate to the person
 
-Ask, or extract from what they already said, in one message:
+Read `tasks/brief.md` if it exists. Ask for what is still missing, or extract it from what they already said, in one message:
 
 - Their role and strengths ("ML engineer, strong on PyTorch and evaluation")
 - Their gaps ("little frontend, never touched this repo's auth")

@@ -81,27 +81,31 @@ Each vertical slice delivers working, testable functionality.
 Each task follows this structure, whether it lands in the markdown task list or as an item in an external tracker (see Output Files):
 
 ```markdown
-## Task [N]: [Short descriptive title]
+- [ ] **T[N]: [Short descriptive title]**
 
-**Description:** One paragraph explaining what this task accomplishes.
+  **Description:** One paragraph explaining what this task accomplishes.
 
-**Acceptance criteria:**
-- [ ] [Specific, testable condition]
-- [ ] [Specific, testable condition]
+  **Acceptance criteria:**
+  - [ ] [Specific, testable condition]
+  - [ ] [Specific, testable condition]
 
-**Verification:**
-- [ ] Tests pass: [the repository's focused-test command]
-- [ ] Build succeeds: [the repository's build command]
-- [ ] Manual check: [description of what to verify]
+  **Verification:**
+  - [ ] Tests pass: [the repository's focused-test command]
+  - [ ] Build succeeds: [the repository's build command]
+  - [ ] Manual check: [description of what to verify]
 
-**Dependencies:** [Task numbers this depends on, or "None"]
+  **Dependencies:** [Task IDs this depends on, or "None"]
 
-**Files likely touched:**
-- `src/path/to/file.ts`
-- `tests/path/to/test.ts`
+  **Decisions used:** [e.g. D1, or "None"]
 
-**Estimated scope:** [Small: 1-2 files | Medium: 3-5 files | Large: 5+ files]
+  **Files likely touched:**
+  - `src/path/to/file.ts`
+  - `tests/path/to/test.ts`
+
+  **Estimated scope:** [Small: 1-2 files | Medium: 3-5 files | Large: 5+ files]
 ```
+
+Mark a task `[experiment]` after its ID when its outcome is a measured result rather than a feature (e.g. comparing two prompts). `incremental-implementation` runs those with its Experiment Slices loop.
 
 ### Step 5: Order and Checkpoint
 
@@ -124,7 +128,7 @@ Add explicit checkpoints to the task list target:
 
 ### Step 6: Present, Then Save
 
-1. Present the full plan and ask the human to approve it or request changes.
+1. Present the full plan, decisions first. State the strongest case against the riskiest decision, and the cheapest check that would settle it. Then ask the human to approve the plan or request changes.
 2. Write the output files only after approval. A harness's plan mode can block file writes until then, so saving earlier may fail.
 3. Stop once the files are saved. Approval covers the plan, not implementation, unless the user asked for both (e.g. `/build auto`).
 
@@ -153,6 +157,8 @@ If a task is L or larger, it should be broken into smaller tasks. An agent perfo
 - **Plan document:** Save the implementation plan to `tasks/plan.md`. This is always a markdown file — design decisions, risks, and open questions don't map cleanly onto individual tracker issues.
 - **Task list:** Record each task in the **task list target** (defined below).
 
+The plan holds decisions; the task list holds tasks, order, checkpoints, and status. Never copy tasks or checkboxes into `tasks/plan.md`: two copies drift apart. The plan's `Tasks:` line says where the tasks live.
+
 Create the `tasks/` directory if it does not exist.
 
 **Never overwrite an incomplete plan.** Before writing `tasks/plan.md` or `tasks/todo.md`, check whether they already exist and still contain unchecked tasks:
@@ -167,9 +173,20 @@ The same rule applies to an external task list target: never bulk-close or delet
 The task list target is where tasks and checkpoints are recorded. It is defined once, here; every other reference in this skill defers to it.
 
 - **Default: a checklist-style markdown file at `tasks/todo.md`.** This is the convention the `/build` command and other downstream tooling expect. Use it unless the project says otherwise.
-- **External tracker:** if the project's agent rules (`CLAUDE.md`, `AGENTS.md`, etc.) or the user designate an issue tracker (e.g. GitHub Issues, Jira, Linear, `bd`/beads), create one tracker item per task instead of writing `tasks/todo.md`. Map the Step 4 structure onto the tracker's fields: acceptance criteria and verification steps in the item body, dependencies via the tracker's linking mechanism (`bd dep add`, "blocked by", etc.). Record Step 5 checkpoints as tracker items too, or as a checklist in the plan document if the tracker has no natural equivalent.
+- **External tracker:** if the project's agent rules (`CLAUDE.md`, `AGENTS.md`, etc.) or the user designate an issue tracker (e.g. GitHub Issues, Jira, Linear, `bd`/beads), create one tracker item per task instead of writing `tasks/todo.md`. Map the Step 4 structure onto the tracker's fields: acceptance criteria and verification steps in the item body, dependencies via the tracker's linking mechanism (`bd dep add`, "blocked by", etc.). Keep the `T[N]` ID in each item's title so the build order survives. Record Step 5 checkpoints as tracker items too, or in the body of the last task before the checkpoint if the tracker has no natural equivalent.
 
-When using an external tracker, note it in `tasks/plan.md` (e.g. "Tasks tracked in Linear project FOO") so downstream steps and future sessions know where to look, and keep the plan document's Task List section as an ordered index of tracker item IDs or links rather than a duplicate checklist.
+When using an external tracker, name it on the plan's `Tasks:` line (e.g. `Tasks: Linear project FOO`) so downstream steps and future sessions know where to look.
+
+### When the Plan Changes Mid-Build
+
+If the approach or scope changes after approval, a stale unchecked task can be built correctly and still be wrong. Before starting another task:
+
+1. Update `tasks/plan.md`: what changed and why. If requirements changed, update the spec first.
+2. Review every unchecked task: keep, edit, remove, or add. Never renumber existing task IDs.
+3. Leave completed tasks checked. If finished work is now wrong, add a new task to rework it.
+4. Get approval for the change before resuming.
+
+Edits to a single task that leave the approach and scope alone go in the task list only.
 
 ## Plan Document Template
 
@@ -177,37 +194,14 @@ When using an external tracker, note it in `tasks/plan.md` (e.g. "Tasks tracked 
 # Implementation Plan: [Feature/Project Name]
 
 Source spec: [path to the spec this plan was generated from, e.g. SPEC.md; omit if no spec]
+Tasks: [task list target, e.g. tasks/todo.md or Jira epic FOO-12]
 
 ## Overview
 [One paragraph summary of what we're building]
 
 ## Architecture Decisions
-- [Key decision 1 and rationale]
-- [Key decision 2 and rationale]
-
-## Task List
-
-### Phase 1: Foundation
-- [ ] Task 1: ...
-- [ ] Task 2: ...
-
-### Checkpoint: Foundation
-- [ ] Tests pass, builds clean
-
-### Phase 2: Core Features
-- [ ] Task 3: ...
-- [ ] Task 4: ...
-
-### Checkpoint: Core Features
-- [ ] End-to-end flow works
-
-### Phase 3: Polish
-- [ ] Task 5: ...
-- [ ] Task 6: ...
-
-### Checkpoint: Complete
-- [ ] All acceptance criteria met
-- [ ] Ready for review
+- D1: [choice the spec doesn't fix: data format, interface, library, user flow]. Rejected: [alternative]. Why: [reason]
+- D2: ...
 
 ## Risks and Mitigations
 | Risk | Impact | Mitigation |
@@ -218,7 +212,30 @@ Source spec: [path to the spec this plan was generated from, e.g. SPEC.md; omit 
 - [Question needing human input]
 ```
 
-When tasks live in an external tracker, keep the Task List section above as an ordered index of tracker item IDs or links instead of a duplicate checklist.
+## Task List Template
+
+For the default `tasks/todo.md`. Each task carries the full Step 4 structure, indented under its checkbox. The checkbox beside the task ID is the task's status.
+
+```markdown
+# Tasks: [Feature/Project Name]
+
+Plan: tasks/plan.md
+
+## Phase 1: Foundation
+- [ ] **T1: ...**
+- [ ] **T2: ...**
+
+### Checkpoint: Foundation
+- [ ] Tests pass, builds clean
+
+## Phase 2: Core Features
+- [ ] **T3: ...**
+- [ ] **T4: ...**
+
+### Checkpoint: Complete
+- [ ] All acceptance criteria met
+- [ ] Ready for review
+```
 
 ## Parallelization Opportunities
 
@@ -237,10 +254,13 @@ When multiple agents or sessions are available:
 | "Planning is overhead" | Planning is the task. Implementation without a plan is just typing. |
 | "I can hold it all in my head" | Context windows are finite. Written plans survive session boundaries and compaction. |
 | "The old `tasks/plan.md` is stale, I'll just replace it" | Unchecked tasks may be mid-build in another session. Overwriting them destroys work state that exists nowhere else. Stop and ask. |
+| "I'll list the tasks in the plan too, for convenience" | Only one copy gets ticked. The other goes stale and the next session can't tell which is right. |
 
 ## Red Flags
 
 - Starting implementation without a written task list
+- Tasks or task checkboxes in `tasks/plan.md`
+- The plan's approach changed but the unchecked tasks were not reviewed
 - Overwriting a `tasks/plan.md` or `tasks/todo.md` that still has unchecked tasks for different work, without asking
 - Writing `tasks/todo.md` when the project has designated an external tracker (or scattering tasks across both)
 - Tasks that say "implement the feature" without acceptance criteria
@@ -256,7 +276,7 @@ Before starting implementation, confirm:
 - [ ] Every task has acceptance criteria
 - [ ] Every task has a verification step
 - [ ] Task dependencies are identified and ordered correctly
-- [ ] Tasks are recorded in the task list target (default `tasks/todo.md`)
+- [ ] Tasks are recorded only in the task list target (default `tasks/todo.md`), and the plan's `Tasks:` line names it
 - [ ] No pre-existing incomplete plan was overwritten without explicit user confirmation
 - [ ] No task touches more than ~5 files
 - [ ] Checkpoints exist between major phases

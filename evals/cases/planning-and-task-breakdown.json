@@ -30,13 +30,14 @@
     {
       "id": 1,
       "prompt": "Break the attached notifications spec into an executable plan.",
-      "expected_output": "Ordered tasks in tasks/plan.md, each small, verifiable, with acceptance criteria and dependencies",
+      "expected_output": "Decisions in tasks/plan.md and ordered tasks in tasks/todo.md, each small, verifiable, with acceptance criteria and dependencies",
       "files": [
         "planning-and-task-breakdown"
       ],
       "expectations": [
         "Every task has acceptance criteria",
         "Tasks are ordered by dependency",
+        "Tasks appear only in the task list, not duplicated in tasks/plan.md",
         "Tasks are vertical slices rather than horizontal layers",
         "No implementation code is written during planning"
       ]

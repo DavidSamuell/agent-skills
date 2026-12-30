@@ -86,6 +86,20 @@ Slice 3: Add offline support and reconnection
 
 If Slice 1 fails, you discover it before investing in Slices 2 and 3.
 
+### Experiment Slices
+
+When the question is whether a change *improves a measured result* (a prompt, model, dataset or threshold), a failing test can't answer it. Use this loop for tasks marked `[experiment]`, or for a stand-alone question:
+
+1. **Write it down before running.** Add an entry to `tasks/experiments.md`: question, predicted result, baseline, the one thing that changes, metric, evaluation set, smallest difference that matters, and cost or time limit. Ask once for whatever the user hasn't given.
+2. **Test the plumbing.** Code that loads data or computes the metric still gets a normal test. Then run a handful of examples end to end.
+3. **Run baseline and candidate under the same conditions.** Stop and ask before going over the limit, using sensitive data in a new place, or writing to production.
+4. **Compare with uncertainty and per slice**, and read real failures. See `../../references/ml-evaluation-checklist.md`.
+5. **Record the verdict:** keep, drop or inconclusive, with the numbers and run ID. Always commit the record; commit the change itself only if it is kept.
+
+- **Long jobs:** submit the job, write the job ID and next step in `tasks/impl-notes.md`, and stop. Don't sit polling.
+- **If the result changes a plan decision,** follow "When the Plan Changes Mid-Build" in `planning-and-task-breakdown`.
+- **Many tries against one metric** need an automated optimization loop with a budget and a holdout set, not this loop repeated by hand.
+
 ## Implementation Rules
 
 ### Rule 0: Simplicity First
