@@ -82,6 +82,7 @@ Tier 2 and the plugin evals measure whether a skill fires and what it adds to a 
 |---|---|
 | `none` | no agent-skills at all: user-level settings are skipped and the installed plugin is switched off |
 | `full` | this checkout as the plugin |
+| `full-aa` | the same as `full`, run again as a separate arm: the A/A control. The gap between `full` and `full-aa` is pure chance, so any other gap no bigger than it means nothing |
 | `lean` | this checkout minus the broad process skills in `LEAN_DROP` (test-driven-development, debugging-and-error-recovery, incremental-implementation, git-workflow-and-versioning, doubt-driven-development) |
 | `minus:<skill>#n` | with `--sections <skill>`: the full plugin with one `## ` section of that skill removed, one arm per section |
 
@@ -91,11 +92,21 @@ node scripts/run-outcome-ablation.js --model claude-opus-5-5 --runs 1 --max-cost
 node scripts/run-outcome-ablation.js --model claude-opus-5-5 --arms none,full --case paginate-last-page
 node scripts/run-outcome-ablation.js --model claude-opus-5-5 --arms full --sections test-driven-development
 node scripts/run-outcome-ablation.js --new-case fix-paging --from ~/src/app --commit abc1234
+node scripts/run-outcome-ablation.js --verify-case fix-paging --from ~/src/app          # fail before, pass after
 ```
 
-A case is a directory with `case.json` (`prompt`, the issue as a user would file it; `check`, the command that runs the hidden tests; optional `max_turns`), `repo/` (the project before the fix) and `hidden/` (tests copied in only after the agent finishes). The two shipped cases, `paginate-last-page` and `parse-duration-units`, are small Node projects with no dependencies, so they show the shape and run cheaply; they are too easy to separate the arms on their own. Real signal comes from cases cut from your own merged work: `--new-case` takes a commit, writes `repo/` as the parent commit, copies the test files that commit added or changed into `hidden/`, and leaves `prompt` and `check` as TODOs that the runner refuses until you write them. Before keeping a case, confirm the check fails on `repo/` as it is and passes on the merged commit.
+A case is a directory with `case.json` (`prompt`, the issue as a user would file it; `check`, the command that runs the hidden tests; optional `max_turns`), `repo/` (the project before the fix) and `hidden/` (tests copied in only after the agent finishes). The two shipped cases, `paginate-last-page` and `parse-duration-units`, are small Node projects with no dependencies, so they show the shape and run cheaply; they are too easy to separate the arms on their own. Real signal comes from cases cut from your own merged work: `--new-case` takes a commit, writes `repo/` as the parent commit, copies the test files that commit added or changed into `hidden/`, and leaves `prompt` and `check` as TODOs that the runner refuses until you write them. Before keeping a case, run `--verify-case <name> --from <source repo>`: it runs the check on `repo/` with the hidden tests (it must fail) and on the merged commit (it must pass), and records the result in `case.json`. The runner warns about any case not verified this way, because a check that already passes before the fix measures nothing.
 
-Results land in `evals/outcome/results/<timestamp>/` (`runs.jsonl` and `summary.md`, gitignored), with pass rate, mean cost, mean turns and how many runs fired a skill, per arm. Every run is a real model call: pin `--model`, set `--max-cost-usd`, and quote the Claude Code version from the summary when you report numbers. With three runs per arm on a handful of cases, treat differences under about 15 points as noise. If `lean` matches or beats `full`, the dropped skills are not earning their context; a `minus:` arm that beats `full` marks a section worth cutting.
+Results land in `evals/outcome/results/<timestamp>/` (`runs.jsonl` and `summary.md`, gitignored), with pass rate, mean cost, mean turns and how many runs fired a skill, per arm. Every run is a real model call: pin `--model`, set `--max-cost-usd`, and quote the Claude Code version from the summary when you report numbers. The summary gives each pass rate a 95% range, and a Differences section with each arm against `none` and the A/A gap, each as points with a range ("full vs none: +7 points (95% range -18 to +31): not distinguishable from none"). A difference whose range crosses zero is not a result; with three runs per arm on a handful of cases, most will. If `lean` matches or beats `full`, the dropped skills are not earning their context; a `minus:` arm that beats `full` marks a section worth cutting.
+
+## When a skill fails: fix the description or the body?
+
+Before editing a skill because of a failed run or eval, check whether it loaded (the `skills` field in `runs.jsonl`, or the transcript):
+
+- **It never loaded** → the problem is the description. Change only the description, and leave the body alone.
+- **It loaded and the work still failed** → the problem is the body. Change only the body.
+
+When you change a description, describe the kind of task the skill is for, never the wording of the test task that failed; a description tuned to one prompt passes that prompt and nothing else. Keep a few trigger prompts aside that you never tune against, and check the new description on them before keeping it. A team that tuned skills this way, against real failures, took task success from 54% to 93%. Record each attempt, kept or rejected, in [skill-impact.md](skill-impact.md).
 
 ## Eval case format
 

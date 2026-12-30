@@ -141,6 +141,7 @@ The `/agent-skills:` commands are for Claude Code. In Codex, call the skill with
 | `test` | `test-driven-development` |
 | `review` | `code-review-and-quality` |
 | `quiz` | `explain-and-quiz` |
+| `shift-left` | `shift-left` |
 | `ship` | `shipping-and-launch` |
 
 In Claude Code, keep the `/agent-skills:` prefix. Plain `/plan` and `/review` start Claude Code's own commands.

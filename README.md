@@ -25,7 +25,7 @@ Skills encode the workflows, quality gates, and best practices that senior engin
 
 ## Commands
 
-14 slash commands that map to the development lifecycle. Each one activates the right skills automatically.
+15 slash commands that map to the development lifecycle. Each one activates the right skills automatically.
 
 | What you're doing | Command | Key principle |
 |-------------------|---------|---------------|
@@ -43,6 +43,7 @@ Skills encode the workflows, quality gates, and best practices that senior engin
 | Log decisions while building | `/impl-notes` | Conservative, logged deviations |
 | Pitch the change to reviewers | `/pitch` | Lead with the demo |
 | Prove you understand it | `/quiz` | Merge only on a perfect score |
+| Turn a fix into a check | `/shift-left` | A check counts once you've seen it fail |
 
 In Claude Code these install as plugin commands. Where a built-in command has the same name, as `/review` does, use the namespaced form: `/agent-skills:review`.
 
@@ -57,7 +58,7 @@ Skills also activate automatically based on what you're doing — designing an A
 **Fastest path — any agent, one command.** The open [skills CLI](https://github.com/vercel-labs/skills) installs into 70+ agents (Claude Code, Cursor, Codex, Copilot, Cline, and more):
 
 ```bash
-npx skills add addyosmani/agent-skills            # install all 28 skills
+npx skills add addyosmani/agent-skills            # install all 29 skills
 npx skills add addyosmani/agent-skills --list     # browse before installing
 ```
 
@@ -234,7 +235,7 @@ Already installed? How you roll the pack out depends on your codebase. The **[Ad
 
 ## All 29 Skills
 
-The commands above are entry points. The pack includes 28 skills total — 27 lifecycle skills plus the `using-agent-skills` meta-skill. Each skill is a structured workflow with steps, verification gates, and anti-rationalization tables. You can also reference any skill directly.
+The commands above are entry points. The pack includes 29 skills total — 28 lifecycle skills plus the `using-agent-skills` meta-skill. Each skill is a structured workflow with steps, verification gates, and anti-rationalization tables. You can also reference any skill directly.
 
 ### Meta - Discover which skill applies
 
@@ -277,6 +278,7 @@ The commands above are entry points. The pack includes 28 skills total — 27 li
 |-------|-------------|----------|
 | [browser-testing-with-devtools](skills/browser-testing-with-devtools/SKILL.md) | Chrome DevTools MCP for live runtime data - DOM inspection, console logs, network traces, performance profiling | Building or debugging anything that runs in a browser |
 | [debugging-and-error-recovery](skills/debugging-and-error-recovery/SKILL.md) | Five-step triage: reproduce, localize, reduce, fix, guard. Stop-the-line rule, safe fallbacks | Tests fail, builds break, or behavior is unexpected |
+| [shift-left](skills/shift-left/SKILL.md) | After a fix, propose the earliest check (type, lint rule, assert, test, hook) that catches the whole class of mistake, prove it fails on the old code, and ask before adding it. Also turns instruction-file rules and past bug fixes into checks | Right after fixing a bug or mistake, or when asked to turn rules or bug history into checks |
 
 ### Review - Quality gates before merge
 
@@ -370,7 +372,7 @@ The portable core stays in shared directories. Host-specific paths are native di
 
 | Layer / consumer | Repository paths | Purpose |
 |---|---|---|
-| Shared workflow core | `skills/` (28 skills) | Portable `SKILL.md` workflows used by every integration |
+| Shared workflow core | `skills/` (29 skills) | Portable `SKILL.md` workflows used by every integration |
 | Shared review material | `agents/` (4 personas), `references/` (7 checklists) | Specialist reviewers and pack-level checklists carried by whole-repo installs |
 | Claude Code adapter | `.claude/commands/` (9 commands), `.claude-plugin/`, `hooks/` | Slash-command wrappers, marketplace metadata, and lifecycle hooks |
 | Gemini CLI adapter | `.gemini/commands/` (9 commands) | Gemini-native TOML command wrappers |

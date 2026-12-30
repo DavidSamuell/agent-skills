@@ -1,5 +1,10 @@
 {
   "prompt": "Clients of our list API say the last page goes missing: with 5 items and 2 per page they only see 2 pages and hasNext turns false on page 2, so item 5 is never shown. Please fix it in src/paginate.js.",
   "check": "node --test",
-  "max_turns": 30
+  "max_turns": 30,
+  "verified": {
+    "before": "fail",
+    "after": "not checked",
+    "on": "2026-12-30"
+  }
 }

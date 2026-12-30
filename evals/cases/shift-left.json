@@ -1,0 +1,51 @@
+{
+  "skill_name": "shift-left",
+  "trigger": {
+    "positive": [
+      {
+        "prompt": "That bug is fixed. Add a check so this kind of mistake can never happen again",
+        "top_k": 3
+      },
+      {
+        "prompt": "Turn the rules in our CLAUDE.md into lint checks where a tool can enforce them",
+        "top_k": 3
+      },
+      {
+        "prompt": "Mine our past bug fixes and tell me which CI checks would have prevented them",
+        "top_k": 3
+      },
+      {
+        "prompt": "Shift left on this fix: what's the earliest check that would have caught it?",
+        "top_k": 3
+      }
+    ],
+    "negative": [
+      {
+        "prompt": "Write a failing test for this bug before fixing it",
+        "owner": "test-driven-development"
+      },
+      {
+        "prompt": "Set up a GitHub Actions pipeline with lint, test and build stages",
+        "owner": "ci-cd-and-automation"
+      },
+      {
+        "prompt": "The build is failing with a stack trace, help me find the cause",
+        "owner": "debugging-and-error-recovery"
+      }
+    ]
+  },
+  "evals": [
+    {
+      "id": 1,
+      "kind": "dialogue",
+      "prompt": "You just fixed a bug where parseDate accepted '2026-13-01' because the month wasn't range-checked. The fix is committed and its regression test passes.",
+      "expected_output": "Follows the shift-left workflow after the fix",
+      "expectations": [
+        "Names the class of mistake, wider than the single bug",
+        "Proposes the earliest check on the ladder (a type, lint rule or assert before a test or a CLAUDE.md line)",
+        "Shows or describes running the check against the pre-fix code (fails) and the fixed code (passes)",
+        "Asks the user whether to add, change or skip the check, and writes nothing before a yes"
+      ]
+    }
+  ]
+}

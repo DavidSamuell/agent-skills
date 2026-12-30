@@ -22,6 +22,7 @@ The explainer is for understanding; the quiz is the proof.
 - After `/review` and its fixes, before `/ship`: review can change the code, and a quiz on the old code proves nothing
 - The user needs buy-in or approval from someone who wasn't involved (pitch mode)
 - The user says "quiz me", "explain this to me", "I'm not sure I understand what you built"
+- The user is learning a new library or codebase through this change. The quiz should not be the first time they engage: during the build, suggest a learning-oriented mode if the agent has one (where it explains as it goes and leaves small, meaningful pieces for the user to write), or ask conceptual questions alongside the code. Developers who only delegate understand and debug worse afterwards; those who ask for explanations as they go do much better.
 
 **When NOT to use:**
 
@@ -61,13 +62,17 @@ Five questions (more for large changes), each:
 - About **behaviour**, not trivia ("What happens when a transcript is missing?" not "What's the function name?")
 - Weighted toward behaviour that depends on **existing code paths** the diff doesn't show
 - Including at least one question about a **deviation** and one about a **failure mode**
+- Including one **code-reading** question: show a short snippet from the change with a concrete input and ask what it returns or does ("What does `parse('5x')` return, or throw?")
+- Including one **debugging** question: show a realistic error message or failing output and ask where it comes from and why ("This stack trace ends in `toMinutes`. Which input causes it?")
 - Answerable in a sentence
 
 Do not reveal answers. Ask the user to answer all of them first.
 
 ### Step 4: Grade honestly
 
-Grade each answer as correct / partly / wrong. For anything less than correct: give the right answer with the file:line that proves it, and point to what to re-read. Don't round partial answers up to be polite.
+Grade each answer as correct / partly / wrong. Don't round partial answers up to be polite.
+
+For anything less than correct, **hint before you tell**: point to the area that holds the answer ("look at the unit table in `duration.js`") and let the user try once more. Finding it themselves is what builds the understanding. Only then give the right answer with the file:line that proves it, and point to what to re-read. A second attempt that gets it right is still recorded as a miss.
 
 ### Step 5: Gate and record
 
@@ -86,6 +91,7 @@ Grade each answer as correct / partly / wrong. For anything less than correct: g
 | "I'll make the quiz easy so it doesn't block" | An easy quiz is theatre. Ask about behaviour that depends on code outside the diff. |
 | "The agent's explainer is enough, no need for a quiz" | Reading a fluent explanation creates a feeling of understanding; answering cold tests it. |
 | "Showing the answers alongside saves time" | Then it's a reading exercise, not a check. |
+| "Just tell them the answer after a miss, it's faster" | Finding it in the code is the learning. A hint costs one more turn and leaves them able to find the next one. |
 
 ## Red Flags
 
@@ -99,6 +105,7 @@ Grade each answer as correct / partly / wrong. For anything less than correct: g
 
 - [ ] Explainer or pitch built from spec, impl-notes, check output and diff
 - [ ] User wrote their own "3 decisions" before seeing the agent's
-- [ ] Quiz: ≥5 behaviour questions, incl. existing-code-path, deviation and failure-mode questions
+- [ ] Quiz: ≥5 behaviour questions, incl. existing-code-path, deviation, failure-mode, code-reading and debugging questions
+- [ ] On a miss, a hint pointing to the code came before the answer
 - [ ] Answers hidden until the user responded; graded honestly with file:line
 - [ ] Perfect score before merge, result recorded on PR / ticket

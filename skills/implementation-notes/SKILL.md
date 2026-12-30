@@ -43,7 +43,7 @@ Spec: [path]  Plan: [path]  Started: [date]
 - Blocked on: [what and why, or "nothing"]
 
 ## Decisions (not covered by the spec)
-- [task #] [decision] — why: [...] — reversible: yes/no
+- [n] [task #] [decision] — alternatives: [a] [...] / [b] [...] — why: [...] — reversible: yes/no
 
 ## Deviations (conservative option taken; needs human review)
 - [task #] Spec said: [...] → Did: [...] — because: [edge case] — [file:line]
@@ -58,6 +58,8 @@ Spec: [path]  Plan: [path]  Started: [date]
 ### Step 2: Write as you go, not at the end
 
 Add an entry at the moment of the decision. Reconstructed notes miss exactly the small decisions that matter. One line each; link file:line.
+
+Number decisions in order across the whole build, and give each one the alternatives you actually considered, lettered, so the human can answer "2b" to switch it. Only list alternatives you really weighed; inventing options to fill the format makes the list useless. A decision with no real alternative is not a decision: leave it out.
 
 ### Step 3: Update Current state every time you stop
 
@@ -83,6 +85,19 @@ At the end of the build:
 - Set Current state to "In progress: none", with the next step for the human (review, merge, follow-up)
 - Move resolved open questions into Decisions
 - Put a 3-line summary at the top: tasks done, number of deviations, the one deviation the reviewer must look at
+- Re-check the source spec's acceptance criteria against what was built. Add each unmet one to the task list (default `tasks/todo.md`) as an unchecked task, and say which
+- End the build's final message with the close-out list, so the human can answer it without opening the file:
+
+  ```
+  Decisions I made that you didn't specify:
+  [1] Cache in memory (a: Redis, b: no cache). Reversible.
+  [2] Reject empty names (a: allow them, b: default to "untitled"). Reversible.
+  Deviations: [3] Spec said drop rows with missing labels; I count and skip them instead.
+  Unmet acceptance criteria (added to tasks/todo.md): "export to CSV".
+  Reply with a number and letter (e.g. "1a") to switch a decision.
+  ```
+
+  Deviations continue the same numbering. When the human answers, make the switch as a normal task and log it.
 - Link the notes from the PR description and the ticket
 
 The reviewer (or `explain-and-quiz`) reads Deviations before the diff.
@@ -96,6 +111,7 @@ The reviewer (or `explain-and-quiz`) reads Deviations before the diff.
 | "The spec was ambiguous, so I picked what seemed best" | "Best" is a guess; "conservative and logged" is reviewable. |
 | "Stopping to ask is safer" | Stopping for every edge case stalls the build; reserve stops for irreversible or Ask-first items. |
 | "The commit messages already say this" | Commits say what changed, not what the spec didn't cover or where you departed from it. |
+| "The decisions are in the notes file; no need to repeat them at the end" | Unrequested choices get treated as the human's own by later sessions. A numbered list in the final message is what gets read and answered. |
 | "The todo checkboxes show where I am" | A checkbox is done or not done. It doesn't say what's half-built, what's next, or why it's blocked. |
 | "I told the user about the blocker in chat" | The next session can't read the chat. Write it in Current state. |
 
@@ -107,6 +123,8 @@ The reviewer (or `explain-and-quiz`) reads Deviations before the diff.
 - A build stopped on a blocker with "Blocked on: nothing"
 - A deviation on an "Ask first" / irreversible item that wasn't escalated
 - Notes not linked from the PR or ticket
+- A build that ends without the numbered decisions list, or with acceptance criteria unmet and not added to the task list
+- Alternatives in the list that were never really considered
 
 ## Verification
 
@@ -115,4 +133,6 @@ The reviewer (or `explain-and-quiz`) reads Deviations before the diff.
 - [ ] Every deviation has spec-said / did / because / file:line
 - [ ] No irreversible or Ask-first item handled as a silent deviation
 - [ ] Close-out summary at the top; open questions resolved or listed
+- [ ] Decisions numbered, each with its real alternatives lettered, and printed as a list in the final message
+- [ ] Spec acceptance criteria re-checked; unmet ones added to the task list
 - [ ] Linked from the PR and ticket
