@@ -91,7 +91,7 @@ With tests green, improve the code without changing behavior:
 - Remove duplication
 - Optimize if necessary
 
-Run tests after every refactor step to confirm nothing broke.
+Run the tests that cover the code you are refactoring after each step, and the full suite once when the refactor is done.
 
 ## The Prove-It Pattern (Bug Fixes)
 

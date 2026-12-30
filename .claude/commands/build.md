@@ -23,10 +23,10 @@ If the task is marked `[experiment]`, follow the experiment section below instea
 2. Load relevant context (existing code, patterns, types)
 3. Write a failing test for the expected behavior (RED)
 4. Implement the minimum code to pass the test (GREEN)
-5. Run the full test suite to check for regressions
+5. Run the full test suite to check for regressions (this is the end of the task; in `/build auto`, run the tests that cover each task and the full suite once at the end, or sooner when a task is risky)
 6. Run the build to verify compilation
 7. Commit with a descriptive message
-8. Mark the task complete, rewrite the Current state block in `tasks/impl-notes.md` (create the file per agent-skills:implementation-notes if it is missing), report the commands you ran with their results, and stop
+8. Mark the task complete, rewrite the Current state block in `tasks/impl-notes.md` (create the file per agent-skills:implementation-notes if it is missing), report the commands you ran with their results, list any decisions you logged for this task as the numbered list implementation-notes describes, and stop
 
 ## Experiment: one measured question
 
@@ -48,6 +48,6 @@ Use this once a spec exists and you want to collapse plan + build into one run. 
    - a task is high-risk or irreversible — auth/permission changes, destructive data migrations, payments, deletions, deploys, anything touching secrets, **or anything you can't undo with `git revert`** → follow agent-skills:doubt-driven-development and get explicit sign-off before continuing
 
    Before stopping, write the blocker and the exact next step into Current state in `tasks/impl-notes.md`, so a fresh session sees why the task is still unchecked. After the user resolves a blocker, they re-invoke `/build auto` — it resumes from the next pending task.
-7. **Summarize at the end:** tasks completed, tests added, commits made, and anything skipped, flagged, or left for the user. Close out `tasks/impl-notes.md` as agent-skills:implementation-notes describes.
+7. **Summarize at the end:** tasks completed, tests added, commits made, and anything skipped, flagged, or left for the user. Re-check the spec's acceptance criteria and add any unmet one to the task list as an unchecked task. End with the close-out list: the numbered decisions with their lettered alternatives, the deviations, and the unmet criteria, so the user can reply "2b" to switch one. Close out `tasks/impl-notes.md` as agent-skills:implementation-notes describes.
 
 If any step fails, follow the agent-skills:debugging-and-error-recovery skill.

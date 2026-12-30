@@ -149,10 +149,21 @@ Scan for these patterns — each one is a concrete signal, not a vague smell:
 | Pattern | Signal | Simplification |
 |---------|--------|----------------|
 | Duplicated logic | Same 5+ lines in multiple places | Extract to a shared function |
-| Dead code | Unreachable branches, unused variables, commented-out blocks | Remove (after confirming it's truly dead) |
+| Dead code | Unreachable branches, unused variables, commented-out blocks | Remove only after the "before deleting" check below |
 | Unnecessary abstractions | Wrapper that adds no value | Inline the wrapper, call the underlying function directly |
 | Over-engineered patterns | Factory-for-a-factory, strategy-with-one-strategy | Replace with the simple direct approach |
 | Redundant type assertions | Casting to a type that's already inferred | Remove the assertion |
+
+**Before deleting code that looks dead:**
+
+Finding dead code and knowing when to stop deleting are different skills. On real cleanup tasks, most patches that removed the dead code and passed the tests still deleted more than they should, some breaking public APIs. No references inside the repo is not proof that code is dead. Before removing a function, class, module or option, check:
+
+1. **Public surface:** is it exported, in `__all__`, in a package's public index, or part of a documented API that other repos may import?
+2. **Entry points:** is it wired up as a CLI command, plugin, hook, route, scheduled job or console script in config (`pyproject.toml`, `package.json`, `setup.cfg`, manifests)?
+3. **Called by name:** could it be reached through a string, a registry, reflection, dependency injection, a template or serialized data? Search for its name as a string, not only as a symbol.
+4. **Promised in docs:** do the README, docs or changelog tell users it exists?
+
+Then delete only what you were asked to remove or have evidence for. List the other candidates, with what you found for each, and leave them for the human to decide. Passing tests is not the signal to stop: tests rarely cover what outside callers use.
 
 ### Step 3: Apply Changes Incrementally
 
@@ -315,6 +326,7 @@ function UserBadge({ user }: Props) {
 - Simplifying code you don't fully understand
 - Batching many simplifications into one large, hard-to-review commit
 - Refactoring code outside the scope of the current task without being asked
+- Deleting code because nothing in the repo references it, without checking exports, entry points, by-name calls and docs
 
 ## Verification
 
@@ -328,4 +340,5 @@ After completing a simplification pass:
 - [ ] Simplified code follows project conventions (checked against CLAUDE.md or equivalent)
 - [ ] No error handling was removed or weakened
 - [ ] No dead code was left behind (unused imports, unreachable branches)
+- [ ] Every deletion passed the "before deleting" check; other dead-code candidates are listed, not deleted
 - [ ] A teammate or review agent would approve the change as a net improvement

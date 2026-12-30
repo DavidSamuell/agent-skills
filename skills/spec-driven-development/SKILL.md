@@ -169,7 +169,7 @@ REFRAMED SUCCESS CRITERIA:
 
 This lets you loop, retry, and problem-solve toward a clear goal rather than guessing what "faster" means.
 
-**Stop after writing the spec (CRITICAL).** Once the spec is saved:
+**Stop after writing the spec.** This matters more than it looks. Once the spec is saved:
 
 1. Summarize it and list any Open Questions.
 2. Ask the human to approve it or request changes.

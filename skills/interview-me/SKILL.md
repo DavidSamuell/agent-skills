@@ -121,7 +121,7 @@ The gate is an explicit "yes." The following are **not** yes:
 
 If they correct you, fold the correction in and restate. Loop until you get an explicit yes.
 
-### Step 6: Terminal Turn & Stop Rule (CRITICAL)
+### Step 6: Terminal Turn & Stop Rule
 
 When the user confirms the statement of intent with an explicit "yes":
 

@@ -29,6 +29,18 @@ Claude Code reads `name` and `description` for discovery. Custom commands and sk
 - **`allowed-tools`** pre-approves tools; it does not restrict them. Listed tools run without a permission prompt for the turn that invokes the command or skill, and the grant clears on your next message. Nothing is removed from the tool pool.
 - **`disallowed-tools`** is the field that actually restricts: it removes the listed tools from the available pool while the skill is active, which is what least-privilege needs for passive stages such as review or audit. The restriction also clears on your next message. Note it is a Claude Code field and not one of the specification's six, so it belongs in a local copy or an adapter file; in a published `SKILL.md` it fails packaging with an unexpected-key error.
 
+- **`effort`** in a subagent's frontmatter sets how hard that subagent thinks, independent of the session's level. Reviewers are where extra effort pays: a missed bug costs more than the extra tokens. To opt in, copy `agents/code-reviewer.md` and `agents/security-auditor.md` into your own `.claude/agents/` and add `effort: high` to their frontmatter:
+
+  ```yaml
+  ---
+  name: code-reviewer
+  description: ...
+  effort: high
+  ---
+  ```
+
+  The shipped personas leave it out, so they follow your session's setting on every agent.
+
 These are Claude Code conventions. Keep the shared, published `SKILL.md` limited to spec fields; apply these runtime controls in your own local command or skill copies instead.
 
 ## Gemini CLI and Antigravity
