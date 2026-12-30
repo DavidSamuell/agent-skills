@@ -73,12 +73,7 @@ It writes the plan for the run in `tasks/experiments.md`, tries a few examples, 
 - For a long cluster job, the agent writes down the job ID and stops. Start again from the notes later.
 - If an experiment is one step of a bigger feature, ask for it in the plan. The task gets an `[experiment]` label and `/agent-skills:build` runs it this way.
 
-**When you want many tries against one number,** use an automatic loop instead. Both come from [agent-toolkit](https://github.com/DavidSamuell/agent-toolkit), not this repository:
-
-| You want to improve | Use |
-| --- | --- |
-| Existing code: speed, memory, cost or word error rate | `/aae:aae` |
-| An LLM pipeline: prompts, retrieval or agent logic | `/meta-harness-guarded` |
+**When you want many tries against one number** for an LLM pipeline (prompts, retrieval or agent logic), use the automatic loop `/meta-harness-guarded` instead. It comes from [agent-toolkit](https://github.com/DavidSamuell/agent-toolkit), not this repository.
 
 ## 6. Rules that always apply
 
@@ -123,7 +118,7 @@ These steps use [agent-toolkit](https://github.com/DavidSamuell/agent-toolkit). 
 
 1. Update your skills from the agent-toolkit folder, then restart your agent: `python3 manage.py update`
 2. In each repository you work in often, run `/agent-guards:stop-gate-setup`. The agent then can't finish while your fast checks fail, so you don't have to ask it to run them.
-3. Install the automatic loops when you need them: `python3 manage.py install --group aae --group meta-harness --agent claude`
+3. Install the automatic loop when you need it: `python3 manage.py install --group meta-harness --agent claude`
 
 <details>
 <summary><b>Codex and OMP</b></summary>
