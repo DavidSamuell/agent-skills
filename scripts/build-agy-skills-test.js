@@ -58,13 +58,13 @@ test('generated skills are typed-only and point at names that exist in agy', () 
   const root = makeSandbox();
   run(root);
   const out = path.join(root, 'agy-skills');
-  assert.deepEqual(fs.readdirSync(out).sort(), ['as-build', 'as-review', 'as-ship']);
+  assert.deepEqual(fs.readdirSync(out).sort(), ['as-build', 'as-plan', 'as-review', 'as-ship', 'as-spec', 'as-test']);
   for (const name of fs.readdirSync(out)) {
     const text = fs.readFileSync(path.join(out, name, 'SKILL.md'), 'utf8');
     assert.match(text, new RegExp(`^---\\nname: ${name}\\n`));
     assert.match(text, /\ndisable-model-invocation: true\n/);
     assert.doesNotMatch(text, /agent-skills:|\$ARGUMENTS|Claude Code/);
-    assert.doesNotMatch(text, /(?<![\w.-])\/(build|review|ship|spec)(?![\w/-])/);
+    assert.doesNotMatch(text, /(?<![\w.-])\/(spec|plan|build|test|review|ship)(?![\w/-])/);
     for (const [, target] of text.matchAll(/\]\(([^)#]+)\)/g)) {
       assert.ok(fs.existsSync(path.join(out, name, target)), `${name} -> ${target}`);
     }
