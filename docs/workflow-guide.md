@@ -134,7 +134,7 @@ These steps use [agent-toolkit](https://github.com/DavidSamuell/agent-toolkit). 
 
 The `/agent-skills:` commands are for Claude Code. In Codex, call the skill with `$`. In OMP, name the skill in your message. In Antigravity CLI (`agy`), type `/` and the skill name, such as `/planning-and-task-breakdown`.
 
-`agy` also has three shortcuts that work like the Claude Code commands: `/as-build` (with `auto` and `experiment`), `/as-review` and `/as-ship`. See the [Antigravity setup](antigravity-setup.md#shortcuts-in-this-fork-as-build-as-review-as-ship).
+`agy` also has shortcuts that work like the Claude Code commands: `/as-spec`, `/as-plan`, `/as-build` (with `auto` and `experiment`), `/as-test`, `/as-review` and `/as-ship`. See the [Antigravity setup](antigravity-setup.md#shortcuts-in-this-fork).
 
 | Claude Code command | Skill name |
 | --- | --- |

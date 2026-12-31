@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
  * Generates `agy-skills/` from `.claude/commands/`. Antigravity CLI (agy) has no
- * custom-command format, only skills, so the commands that carry real
- * orchestration are rendered as skills named `as-<command>`.
+ * custom-command format, only skills, so the main workflow commands are
+ * rendered as skills named `as-<command>`.
  *
  * `agy-skills/` belongs to this script: a run rewrites it, and `--check` exits 1
  * if it differs from what a run would write. A replacement whose source text has
@@ -16,10 +16,13 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
 const OUT_DIR = path.join(ROOT, 'agy-skills');
-const COMMANDS = ['build', 'review', 'ship'];
+const COMMANDS = ['spec', 'plan', 'build', 'test', 'review', 'ship'];
 const PERSONAS = ['code-reviewer', 'security-auditor', 'test-engineer'];
 
 const SUMMARIES = {
+  spec: 'Writes SPEC.md from the brief and a few questions, or a delta spec for a change to an existing one',
+  plan: 'Breaks the spec into decisions and small verifiable tasks, and saves them after approval',
+  test: 'Runs test-driven development for a feature, or reproduces a bug with a failing test before fixing it',
   build: 'Implements the next task from the plan, the whole plan with "auto", or one measured question with "experiment"',
   review: 'Reviews the current changes on five axes, then waits for the user to choose which findings to fix',
   ship: 'Runs code, security and test reviews, then gives one GO or NO-GO decision with a rollback plan',
@@ -48,9 +51,14 @@ function replaceSpan(text, start, end, to, label) {
   return text.slice(0, from) + to + text.slice(until);
 }
 
+const same = (body) => body;
+
 const SPECIFIC = {
+  spec: same,
+  plan: same,
+  test: same,
   build: (body) => replaceOnce(body, '`$ARGUMENTS` selects the mode.', 'The text after `/as-build` selects the mode.', 'build'),
-  review: (body) => body,
+  review: same,
   ship: (body) => {
     let out = replaceSpan(
       body,
@@ -82,9 +90,7 @@ function render(command) {
   for (const name of COMMANDS) {
     body = body.replace(new RegExp(`(?<![\\w.-])/(?:agent-skills:)?${name}(?![\\w/-])`, 'g'), `/as-${name}`);
   }
-  body = body
-    .replace(/(?<![\w.-])\/(?:agent-skills:)?spec(?![\w/-])/g, '/spec-driven-development')
-    .replace(/agent-skills:/g, '');
+  body = body.replace(/agent-skills:/g, '');
   if (/\$ARGUMENTS|Claude Code|\.claude\/|subagent_type/.test(body)) {
     throw new Error(`${command}: Claude Code-only text left in the generated skill`);
   }
