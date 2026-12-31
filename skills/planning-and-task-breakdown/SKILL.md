@@ -157,7 +157,7 @@ If a task is L or larger, it should be broken into smaller tasks. An agent perfo
 - **Plan document:** Save the implementation plan to `tasks/plan.md`. This is always a markdown file — design decisions, risks, and open questions don't map cleanly onto individual tracker issues.
 - **Task list:** Record each task in the **task list target** (defined below).
 
-The plan holds decisions; the task list holds tasks, order, checkpoints, and status. Never copy tasks or checkboxes into `tasks/plan.md`: two copies drift apart. The plan's `Tasks:` line says where the tasks live.
+The plan holds the plain-English approach, decisions, risks, and open questions; the task list holds tasks, order, checkpoints, and status. Write `plan.md` in plain English so a human can follow the whole plan without reading code, keeping code paths, flags, and implementation details clearly separated (e.g., under a compact **Code & files (for agents)** line). Never copy tasks, checkboxes, or live status tags into `tasks/plan.md`: two copies drift apart. The plan's `Tasks:` line says where the tasks live.
 
 Create the `tasks/` directory if it does not exist.
 
@@ -196,11 +196,17 @@ Edits to a single task that leave the approach and scope alone go in the task li
 Source spec: [path to the spec this plan was generated from, e.g. SPEC.md or SPEC-<change>.md; omit if no spec]
 Tasks: [task list target, e.g. tasks/todo.md or Jira epic FOO-12]
 
-## Overview
-[One paragraph summary of what we're building]
+## Overview (Plain English)
+[3-4 short plain-English sentences explaining what we are building, why it matters, and the end-to-end flow, plus a simple dependency/flow diagram when helpful]
+
+## The Plan, Step by Step (Plain English)
+### Phase 1: [Plain-English phase title] (`T1`–`T[k]` in todo.md)
+- **What this phase does:** [Plain-English explanation of inputs, actions, and outputs — no code jargon or live status tags]
+- **Why it matters:** [1 sentence]
+- **Code & files (for agents):** [Compact technical reference: file paths, flags, contracts]
 
 ## Architecture Decisions
-- D1: [choice the spec doesn't fix: data format, interface, library, user flow]. Rejected: [alternative]. Why: [reason]
+- D1: [Plain-English choice the spec doesn't fix]. Rejected: [alternative]. Why: [plain-English reason]
 - D2: ...
 
 ## Risks and Mitigations
@@ -277,6 +283,7 @@ Before starting implementation, confirm:
 - [ ] Every task has a verification step
 - [ ] Task dependencies are identified and ordered correctly
 - [ ] Tasks are recorded only in the task list target (default `tasks/todo.md`), and the plan's `Tasks:` line names it
+- [ ] `plan.md` explains the plan in plain English first (phase walkthrough + decisions), keeps code/file details separated for agents, and contains no duplicated checkboxes or live status tags
 - [ ] No pre-existing incomplete plan was overwritten without explicit user confirmation
 - [ ] No task touches more than ~5 files
 - [ ] Checkpoints exist between major phases
